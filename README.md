@@ -42,6 +42,8 @@ flowchart LR
 | Tamper response | slow down, then lock down, then destroy the keys (signed order only) | continued attacks; remote abuse of the wipe |
 | Updates | signed A/B images, automatic return if the new one does not start | fake, old or broken updates |
 
+**Research write-up:** [the problem, the sources and options studied, the results and the lessons (PDF, 3 pages)](docs/research-writeup.pdf)
+
 Details: [architecture](docs/architecture.md) · [threat model](docs/threat-model.md) · [keys](docs/key-management.md) · [design decisions](docs/decisions.md)
 
 ## What was tested
