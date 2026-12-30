@@ -37,7 +37,19 @@ def login(user="admin", pw="admin-password.txt"):
     raise SystemExit(f"FAIL: no login as {user} ({code})")
 
 
+REFUSED = []  # curl 7: the Mac refused the connection, because QEMU's forwarded port lets only one new connection wait. If the
+# gateway were down, QEMU would accept and then close it (another curl error). Tried again up to three times and reported.
+
+
 def ask(jar, text, tokens=0):
+    for _ in range(3):
+        out, end, code = ask_once(jar, text)
+        if code != 7: break
+        REFUSED.append(time.strftime("%H:%M:%S")); time.sleep(1)
+    return out, end
+
+
+def ask_once(jar, text):
     p = vtest.curl(PORT, str(jar), "POST", "/api/chat", json.dumps({"messages": [{"role": "user", "content": text}]}), stream=True)
     out, end, other = "", None, b""
     for raw in p.stdout:
@@ -47,7 +59,7 @@ def ask(jar, text, tokens=0):
             elif "t" not in d: other += raw
         else: other += raw
     p.wait()
-    return (out, end) if end else (f"after {len(out)} characters, curl {p.returncode}: {other[-300:]!r}", None)
+    return (out, end, 0) if end else (f"after {len(out)} characters, curl {p.returncode}: {other[-300:]!r}", None, p.returncode)
 
 
 def answers(jar):
@@ -137,7 +149,7 @@ def load(minutes):
         if ids != first: bad.append((time.strftime("%H:%M:%S"), f"a process was restarted: {ids}")); first = ids
     good, chain = audit_ok(admin); q = max(1, len(speeds) // 10); avg = lambda l: sum(x[1] for x in l) / max(1, len(l))
     print(f"{len(speeds)} answers, {sum(x[2] for x in speeds)} tokens; speed first tenth {avg(speeds[:q]):.1f}, last tenth {avg(speeds[-q:]):.1f} tokens/s")
-    print(f"memory used / gateway / LLM in MB: first {mem[:1]}, last {mem[-1:]}, highest {[max(c) for c in zip(*mem)]}"); print("problems:", bad[:20], len(bad))
+    print(f"memory used / gateway / LLM in MB: first {mem[:1]}, last {mem[-1:]}, highest {[max(c) for c in zip(*mem)]}"); print("problems:", bad[:20], len(bad), "| connections refused by the Mac and tried again:", len(REFUSED))
     grown = mem[-1][2] - mem[len(mem) // 10][2] if mem else 0  # after warming up, the LLM must not keep growing
     if grown > 200: bad.append(("", f"the LLM grew by {grown} MB"))
     print(f"{'PASS' if good and speeds and mem and not bad else 'FAIL'}: {minutes} minutes of load, LLM grew by {grown} MB; audit log {chain}")

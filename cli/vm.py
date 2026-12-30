@@ -58,15 +58,32 @@ def opt(p):
     return str(p).replace(",", ",,")  # QEMU separates options with commas
 
 
+def screen_size():
+    """The usable size of the Mac's main screen. In full screen QEMU stretches the picture to it but does not correct the
+    mouse for that, so the virtual screen needs the same shape. Tests without a window always use 1920x1080."""
+    if not os.environ.get("VAULTOS_HEADLESS"):
+        ask = ('ObjC.import("AppKit"); const s = $.NSScreen.mainScreen, f = s.frame.size, i = s.safeAreaInsets;'
+               '[f.width - i.left - i.right, f.height - i.top - i.bottom].join(" ")')
+        try:
+            out = subprocess.run(["osascript", "-l", "JavaScript", "-e", ask], capture_output=True, text=True, timeout=10).stdout
+            w, h = (int(float(x)) for x in out.split())
+            if 1280 <= w <= 3840 and 720 <= h <= 2400:
+                return w // 8 * 8, h // 2 * 2
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    return 1920, 1080
+
+
 def qemu_command(d, title, model, fullscreen=False, dev_port=None, network=True, update=None):
     net = "user,id=net0,restrict=on"
     if dev_port:
         net += f",hostfwd=tcp:127.0.0.1:{int(dev_port)}-:443"
+    width, height = screen_size()
     return ["qemu-system-aarch64", "-name", opt(title), "-M", "virt,acpi=off", "-accel", "hvf", "-cpu", "host",
             "-smp", "4", "-m", str(MEM_MB),
             # VAULTOS_HEADLESS=1 is for unattended tests: no window, but the virtual screen still exists
             "-display", "none" if os.environ.get("VAULTOS_HEADLESS") else "cocoa" + (",full-screen=on" if fullscreen else ""),
-            "-device", "virtio-gpu-pci,xres=1920,yres=1080", "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
+            "-device", f"virtio-gpu-pci,xres={width},yres={height}", "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
             "-drive", f"if=pflash,format=raw,readonly=on,file={opt(IMAGE / 'code.fd')}",
             "-drive", f"if=pflash,format=raw,file={opt(d / 'vars.fd')}",
             "-drive", f"if=none,id=boot,format=raw,file={opt(d / 'boot.img')}",

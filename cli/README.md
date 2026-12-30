@@ -9,6 +9,10 @@ keys enrolled) and `model.vmodel` (the encrypted model). Then:
 - Remove: `rm ~/.local/bin/vaultos`, and move `~/Applications/VaultOS.app` to the Bin. Your VaultOS data stays in `~/.vaultos/main`.
 - Test: `python3 -m unittest discover cli/tests`
 
+**Full screen:** start `vaultos`, choose View > Zoom To Fit in the menu at the top of the Mac screen, then press Command+F. Command+F
+also leaves it. `vaultos --fullscreen` alone shows the picture small with black around it, because QEMU does not enlarge it by itself.
+VaultOS takes the shape of the Mac's main screen when it starts, so start it again after changing the screen.
+
 `vaultos --no-network` starts VaultOS without any network card, to show that the LLM needs none.
 
 `VAULTOS_DEV_PORT=8443 vaultos` also forwards the network API to 127.0.0.1, for app development only.

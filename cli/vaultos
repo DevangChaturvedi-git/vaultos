@@ -41,7 +41,7 @@ def start(fullscreen, network=True):
         raise vm.Problem("VaultOS cannot start:\n  " + "\n  ".join(bad))
     vm.create_main()
     if fullscreen:
-        print("To leave full screen, press Command+F.")
+        print("If the picture is small, move the mouse to the top edge and choose View > Zoom To Fit. To leave full screen, press Command+F.")
     vm.start(vm.MAIN, "VaultOS", fullscreen=fullscreen, dev_port=os.environ.get("VAULTOS_DEV_PORT"), network=network)
     print("VaultOS is starting " + ("without a window." if os.environ.get("VAULTOS_HEADLESS") else "in its own window.") + ("" if network else " It has no network card."))
     return 0
