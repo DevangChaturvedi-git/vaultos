@@ -55,6 +55,7 @@ All tests ran on version 0.2.0 in QEMU on Apple silicon, on throwaway copies of 
 | Break-out attempts by a hacked LLM, seven hacked apps and a hacked gateway | 254 of 254 blocked, in ten rounds |
 | Tampering, disk search, update, rollback, wipe and recovery checks | 82 of 82 |
 | Restarts and sudden power cuts | 50 of 50 and 20 of 20 |
+| Two hours of questions from two users at once | 799 answers, no failure, no memory growth |
 | The LLM answers with no network card in the machine | yes, about 40 tokens/s (Qwen3.5-2B, 4-bit) |
 | Desktop while the LLM is answering | 28 frames per second |
 | Two clean builds on two different computers | identical, byte for byte |

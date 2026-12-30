@@ -2,7 +2,7 @@
 
 Made by `tests/mac/report.py` from the output of the tests. Image: version 0.2.0 (code 2, arm64),
 root hash `33ab268c4d211dbcab51d5924b7092a1722b573a52a5715a445f2e55231e9007`. The tests ran on throwaway copies of a VM in QEMU on an Apple M4 with
-Secure Boot firmware and a **software TPM**. No test ran on a physical machine. **Not passed or no result: load.**
+Secure Boot firmware and a **software TPM**. No test ran on a physical machine. **Every test passed.**
 
 | Test | Result | What it does not show |
 |---|---|---|
@@ -13,7 +13,7 @@ Secure Boot firmware and a **software TPM**. No test ran on a physical machine. 
 | Power cut, fake disks, updates, copying the model by questions, wipe and recovery | passed, 22 of 22 | a patient attacker with many accounts is slowed, not stopped |
 | 50 restarts | passed, 1 of 1 | - |
 | 20 power cuts, during answers and starts | passed, 1 of 1 | - |
-| Two hours of questions from two users at once | **no result** | - |
+| Two hours of questions from two users at once | passed, 1 of 1 | - |
 
 The 16 attack scenarios: `attacks/RESULTS.md`. Known vulnerabilities: `attacks/scan/README.md`.
 
@@ -142,9 +142,30 @@ The 16 attack scenarios: `attacks/RESULTS.md`. Known vulnerabilities: `attacks/s
 
 ### Two hours of questions from two users at once
 
-- 09:00:11 4 answers, memory used/gateway/LLM (3100, 151, 2631) MB, problems 0
-- 09:05:14 53 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
-- 09:10:17 98 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
-- 09:15:20 143 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
-- 09:20:23 169 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
-- 09:25:26 193 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- PASS: 120 minutes of load, LLM grew by 0 MB; audit log {'checked': 834, 'detail': 'intact', 'ok': True, 'open': True}
+- 11:22:13 4 answers, memory used/gateway/LLM (3096, 151, 2631) MB, problems 0
+- 11:27:16 39 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 11:32:19 74 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 11:37:22 106 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 11:42:25 139 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 11:47:28 169 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 11:52:31 201 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 11:57:34 234 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:02:37 265 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:07:40 297 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:12:43 330 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- 12:17:46 364 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:22:49 398 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:27:52 430 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:32:55 464 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:37:58 495 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:43:01 526 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:48:04 557 answers, memory used/gateway/LLM (2895, 15, 2632) MB, problems 0
+- 12:53:07 591 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 12:58:10 627 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 13:03:13 664 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 13:08:16 700 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 13:13:19 737 answers, memory used/gateway/LLM (2895, 14, 2632) MB, problems 0
+- 13:18:22 775 answers, memory used/gateway/LLM (2894, 14, 2632) MB, problems 0
+- memory used / gateway / LLM in MB: first [(3096, 151, 2631)], last [(2895, 14, 2632)], highest [3101, 151, 2632]
+- problems: [] 0 \| connections refused by the Mac and tried again: 0
