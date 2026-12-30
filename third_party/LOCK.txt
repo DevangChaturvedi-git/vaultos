@@ -1,0 +1,18 @@
+# Go dependencies: source cloned from GitHub at these tags/commits (proxy.golang.org is not reachable from the build host).
+# module                              tag      commit
+github.com/google/go-tpm              v0.9.8   6a7f64318ba9e8e7a0f8c5710b07ca47bf911f4c
+golang.org/x/crypto                   v0.62.0  e3d827ec689428c63f8691979ac3058a4b1a4cb9
+golang.org/x/sys                      v0.51.0  705e4ffdf943cc1b235b125c5665d767d9e58a57
+golang.org/x/net                      v0.65.0  58ee280cb858adbec19a82a7ed60523faa49953b
+golang.org/x/term                     v0.49.0  504b3f6df96ac2ca81b53baeeeb2421bab40dd36
+golang.org/x/sync                     v0.25.0  1f920df1e8fcf601d1aaf0f2ea500e1d2ccce105
+filippo.io/age                        v1.4.0   27282b6f4feedd127d810e21e119d1ca61fcbadb
+filippo.io/edwards25519               v1.2.0   b182a6575cfd9f4fbb1d1d4e487a6b00a3ec06f7
+filippo.io/hpke                       v0.4.0   73de0d40e4c029b58240bf5c64b480d44cdc8587
+filippo.io/nistec                     v0.0.4   31a9bd87262540dbced1e04ca8c209958eb9b1f8
+github.com/elastic/go-seccomp-bpf     v1.6.0   9375c0f7fb340aa2e8715cc30cc0247be18971c9
+github.com/google/nftables            v0.3.0   6f574e7fd1b4d07006d1c598cdb9b22789e5e541
+github.com/mdlayher/netlink           v1.11.2  847c7b8181120b0e93dd7174b64914995edcfade
+github.com/mdlayher/socket            v0.8.0   09f371bb4c6ff4266e7797a7751d4708fbba0717
+github.com/josharian/native           v1.2.0   5c7d0dd6ab86dc9a4fbc311a3aa2d9cce0c85bca
+# stub-* directories are empty go.mod placeholders for test-only modules that no shipped package imports.

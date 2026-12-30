@@ -1,0 +1,27 @@
+package vault
+
+import (
+	"crypto/ed25519"
+	"testing"
+	"time"
+)
+
+// A wipe order without a valid signature over a fresh nonce is always refused, and a nonce works once.
+func FuzzWipeOrder(f *testing.F) {
+	pub, _, _ := ed25519.GenerateKey(nil)
+	f.Add("00", []byte{}, true)
+	f.Add("nonce", make([]byte, 64), true)
+	f.Add("nonce", make([]byte, 64), false)
+	f.Fuzz(func(t *testing.T, nonce string, sig []byte, issued bool) {
+		v := &Vault{tamperPub: pub, nonces: map[string]time.Time{}} // WipeEnabled is false, so nothing can be erased
+		if issued {
+			v.nonces[nonce] = time.Now()
+		}
+		if err := v.SignedWipe(nonce, sig); err == nil || err.Error() == "wiping is switched off in this release" {
+			t.Fatalf("forged order accepted: %v", err)
+		}
+		if len(v.nonces) != 0 {
+			t.Fatal("nonce still usable after an attempt")
+		}
+	})
+}

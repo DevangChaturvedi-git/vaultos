@@ -1,0 +1,2 @@
+{ "id": "activity", "name": "Activity", "icon": "history", "admin_only": true,
+  "min_size": [720, 480], "default_size": [1000, 700], "single_instance": true }

@@ -1,0 +1,5 @@
+send
+expect vaultos> 60
+send keys
+expect TLS sha256 30
+expect vaultos> 30

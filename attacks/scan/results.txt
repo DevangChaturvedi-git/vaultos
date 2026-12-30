@@ -1,0 +1,195 @@
+Scan of 2026-12-30 
+
+cryptsetup 2.8.9: 0
+e2fsprogs 1.47.4: 0
+expat 2.11.0: 0
+fontconfig 2.17.1: 0
+freetype 2.14.3: 0
+gcc-final 15.3.0: 1
+    CVE-2023-4039  4.8  NETWORK  2023-09-13  **DISPUTED**A failure in the -fstack-protector feature in GCC-based toolchains that target AArch64 allows an attacker to exploit an existing buffer ov
+glibc 2.44-92-gc7f65355ebd: 3
+    CVE-2026-5435  7.3  NETWORK  2026-04-28  The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.2 and newer fail to enforce the caller-supplied buffer l
+    CVE-2026-6238  6.5  NETWORK  2026-04-28  The deprecated functions ns_printrrf, ns_printrr and fp_nquery in the GNU C Library version 2.0.1 to version 2.43 fail to validate the RDATA content a
+    CVE-2010-4756  4.0  NETWORK  2011-03-02  The glob implementation in the GNU C Library (aka glibc or libc6) allows remote authenticated users to cause a denial of service (CPU and memory consu
+harfbuzz 15.0.0: 0
+json-c 0.19: 0
+libaio 0.3.113: 0
+libffi 3.8.0: 0
+libpng 1.6.59: 0
+libxkbcommon 1.9.2: 0
+libxml2 2.15.4: 0
+libzlib 1.4: 0
+linux 6.18.71: 142
+    CVE-2026-31501  9.8  NETWORK  2026-04-22  In the Linux kernel, the following vulnerability has been resolved: net: ti: icssg-prueth: fix use-after-free of CPPI descriptor in RX path cppi5_hdes
+    CVE-2026-31589  9.8  NETWORK  2026-04-24  In the Linux kernel, the following vulnerability has been resolved: mm: call ->free_folio() directly in folio_unmap_invalidate() We can only call file
+    CVE-2026-43414  9.8  NETWORK  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: scsi: qla2xxx: Completely fix fcport double free In qla24xx_els_dcmd_iocb() sp->fr
+    CVE-2026-53260  9.8  NETWORK  2026-06-25  In the Linux kernel, the following vulnerability has been resolved: tcp: Add preempt_{disable,enable}_nested() in reqsk_queue_hash_req(). syzbot repor
+    CVE-2026-64067  9.8  NETWORK  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: netfs: Fix missing barriers when accessing stream->subrequests locklessly The list
+    CVE-2026-64068  9.8  NETWORK  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: netfs: Fix missing locking around retry adding new subreqs Fix netfs_retry_read_su
+    CVE-2026-64160  9.8  NETWORK  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: netfs: Fix potential for tearing in ->remote_i_size and ->zero_point Fix potential
+    CVE-2026-31709  8.8  NETWORK  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: smb: client: validate the whole DACL before rewriting it in cifsacl build_sec_desc
+    CVE-2026-43391  8.8  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: nsfs: tighten permission checks for handle opening Even privileged services should
+    CVE-2026-45945  8.8  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: iommu/vt-d: Fix race condition during PASID entry replacement The Intel VT-d PASID
+    CVE-2026-53232  8.8  ADJACENT_NETWORK  2026-06-25  In the Linux kernel, the following vulnerability has been resolved: net: phy: clean the sfp upstream if phy probing fails Sashiko reported that we don
+    CVE-2026-64117  8.8  ADJACENT_NETWORK  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: wifi: mac80211: capture fast-RX rate before mesh reuses skb->cb ieee80211_invoke_f
+    CVE-2026-98115  8.8  NETWORK  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: ksmbd: safely drain sessions during logoff SMB3 multichannel allows requests for o
+    CVE-2026-64400  8.6  NETWORK  2026-07-25  In the Linux kernel, the following vulnerability has been resolved: ksmbd: prevent path traversal bypass by restricting caseless retry ksmbd_vfs_path_
+    CVE-2026-53091  8.4  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: net: pull headers in qdisc_pkt_len_segs_init() Most ndo_start_xmit() methods expec
+    CVE-2026-23459  8.2  NETWORK  2026-04-03  In the Linux kernel, the following vulnerability has been resolved: ip_tunnel: adapt iptunnel_xmit_stats() to NETDEV_PCPU_STAT_DSTATS Blamed commits f
+    CVE-2026-31771  8.1  ADJACENT_NETWORK  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: Bluetooth: hci_event: move wake reason storage into validated event handlers hci_s
+    CVE-2026-53178  8.1  ADJACENT_NETWORK  2026-06-25  In the Linux kernel, the following vulnerability has been resolved: staging: rtl8723bs: rtw_mlme: add bounds checks before ie_length subtraction Add g
+    CVE-2021-20194  7.8  LOCAL  2021-02-23  There is a vulnerability in the linux kernel versions higher than 5.2 (if kernel compiled with config params CONFIG_BPF_SYSCALL=y , CONFIG_BPF=y , CON
+    CVE-2025-71074  7.8  LOCAL  2026-01-13  In the Linux kernel, the following vulnerability has been resolved: functionfs: fix the open/removal races ffs_epfile_open() can race with removal, en
+    CVE-2026-43009  7.8  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: bpf: Fix incorrect pruning due to atomic fetch precision tracking When backtrack_i
+    CVE-2026-45991  7.8  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: udf: fix partition descriptor append bookkeeping Mounting a crafted UDF image with
+    CVE-2026-46210  7.8  LOCAL  2026-05-28  In the Linux kernel, the following vulnerability has been resolved: media: iris: fix use-after-free of fmt_src during MBPF check During concurrency te
+    CVE-2026-46311  7.8  LOCAL  2026-06-08  In the Linux kernel, the following vulnerability has been resolved: drm/amdgpu/userq: fix access to stale wptr mapping Use drm_exec to take both locks
+    CVE-2026-46330  7.8  LOCAL  2026-06-09  In the Linux kernel, the following vulnerability has been resolved: Revert "net/smc: Introduce TCP ULP support" This reverts commit d7cd421da9da2cc7b4
+    CVE-2026-53005  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: af_unix: Drop all SCM attributes for SOCKMAP. SOCKMAP can hide inflight fd from AF
+    CVE-2026-53009  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: ice: fix double-free of tx_buf skb If ice_tso() or ice_tx_csum() fail, the error p
+    CVE-2026-53024  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: greybus: raw: fix use-after-free if write is called after disconnect If a user wri
+    CVE-2026-53025  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: greybus: raw: fix use-after-free on cdev close This addresses a use-after-free bug
+    CVE-2026-53078  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: bpf: Fix same-register dst/src OOB read and pointer leak in sock_ops When a BPF so
+    CVE-2026-53089  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: bpf: Fix use-after-free in offloaded map/prog info fill When querying info for an 
+    CVE-2026-53090  7.8  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: bpf: Fix ld_{abs,ind} failure path analysis in subprogs Usage of ld_{abs,ind} inst
+    CVE-2026-53401  7.8  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: fbdev: omap2: fix use-after-free in omapfb_mmap omapfb_mmap() has a race condition
+    CVE-2026-63977  7.8  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: dpll: zl3073x: use __dpll_device_change_ntf() and remove change_work The change_wo
+    CVE-2026-64057  7.8  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: afs: Fix the locking used by afs_get_link() The afs filesystem in the kernel doesn
+    CVE-2026-64082  7.8  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: riscv: Fix register corruption from uninitialized cregs on error compat_riscv_gpr_
+    CVE-2026-64123  7.8  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: net: hsr: defer node table free until after RCU readers HSR node-list and node-sta
+    CVE-2026-64341  7.8  LOCAL  2026-07-25  In the Linux kernel, the following vulnerability has been resolved: USB: iowarrior: fix use-after-free on disconnect race mutex_unlock() may access th
+    CVE-2026-64388  7.8  LOCAL  2026-07-25  In the Linux kernel, the following vulnerability has been resolved: smb/client: fix chown/chgrp with SMB3 POSIX Extensions Ownership (chown) and group
+    CVE-2026-100072  7.8  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: ACPI: platform: Use acpi_bus_get_primary_device() The acpi_get_first_physical_node
+    CVE-2020-25672  7.5  NETWORK  2021-05-25  A memory leak vulnerability was found in Linux kernel in llcp_sock_connect
+    CVE-2026-52956  7.5  NETWORK  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: libceph: Fix potential out-of-bounds access in __ceph_x_decrypt() In __ceph_x_decr
+    CVE-2026-52960  7.5  NETWORK  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: ceph: put folios not suitable for writeback The batch holds references to the foli
+    CVE-2026-64020  7.5  NETWORK  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: nvme-pci: fix dma_vecs leak on p2p memory We don't unmap P2P memory, so we don't n
+    CVE-2026-64210  7.5  NETWORK  2026-07-24  In the Linux kernel, the following vulnerability has been resolved: net/mlx5e: xsk: Fix unlocked writing to ICOSQ During napi poll, when the affinity 
+    CVE-2026-23327  7.1  LOCAL  2026-03-25  In the Linux kernel, the following vulnerability has been resolved: cxl/mbox: validate payload size before accessing contents in cxl_payload_from_user
+    CVE-2026-43042  7.1  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: mpls: add seqcount to protect the platform_label{,s} pair The RCU-protected codepa
+    CVE-2025-71289  7.1  NETWORK  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: fs/ntfs3: handle attr_set_size() errors when truncating files If attr_set_size() f
+    CVE-2025-71306  7.1  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: ima: Fix stack-out-of-bounds in is_bprm_creds_for_exec() KASAN reported a stack-ou
+    CVE-2026-46054  7.1  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: selinux: fix overlayfs mmap() and mprotect() access checks The existing SELinux se
+    CVE-2026-46130  7.1  LOCAL  2026-05-28  In the Linux kernel, the following vulnerability has been resolved: dm-verity-fec: fix reading parity bytes split across blocks (take 3) fec_decode_bu
+    CVE-2026-46203  7.1  LOCAL  2026-05-28  In the Linux kernel, the following vulnerability has been resolved: spi: cadence-quadspi: fix unclocked access on unbind Make sure that the controller
+    CVE-2026-52988  7.1  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: netfilter: nf_tables: join hook list via splice_list_rcu() in commit phase Publish
+    CVE-2026-68103  7.1  LOCAL  2026-08-10  In the Linux kernel, the following vulnerability has been resolved: drm/amdgpu: reject mapping a reserved doorbell to a new queue When creating an use
+    CVE-2026-98118  7.1  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: netfs: Fix readahead synchronisation issues by loading all folios upfront There ar
+    CVE-2026-64283  7.0  LOCAL  2026-07-25  In the Linux kernel, the following vulnerability has been resolved: KVM: guest_memfd: Treat memslot binding offset+size as unsigned values When bindin
+    CVE-2026-62840  7.0  LOCAL  2026-10-13  Time-of-check time-of-use (toctou) race condition in Linux Kernel allows an authorized attacker to elevate privileges locally.
+    CVE-2007-4998  6.9  LOCAL  2008-01-31  cp, when running with an option to preserve symlinks on multiple OSes, allows local, user-assisted attackers to overwrite arbitrary files via a symlin
+    CVE-2022-38096  6.3  NETWORK  2022-09-09  A NULL pointer dereference vulnerability was found in vmwgfx driver in drivers/gpu/vmxgfx/vmxgfx_execbuf.c in GPU component of Linux kernel with devic
+    CVE-2019-3016  6.2  LOCAL  2020-01-31  In a Linux KVM guest that has PV TLB enabled, a process in the guest kernel may be able to read memory locations from another process in the same gues
+    CVE-2019-3887  5.6  LOCAL  2019-04-09  A flaw was found in the way KVM hypervisor handled x2APIC Machine Specific Rregister (MSR) access with nested(=1) virtualization enabled. In that, L1 
+    CVE-2021-3564  5.5  LOCAL  2021-06-08  A flaw double-free memory corruption in the Linux kernel HCI device initialization subsystem was found in the way user attach malicious HCI TTY Blueto
+    CVE-2021-3669  5.5  LOCAL  2022-08-26  A flaw was found in the Linux kernel. Measuring usage of the shared memory does not scale with large shared memory segment counts which could lead to 
+    CVE-2022-4543  5.5  LOCAL  2023-01-11  A flaw named "EntryBleed" was found in the Linux Kernel Page Table Isolation (KPTI). This issue could allow a local attacker to leak KASLR base via pr
+    CVE-2026-23328  5.5  LOCAL  2026-03-25  In the Linux kernel, the following vulnerability has been resolved: accel/amdxdna: Fix NULL pointer dereference of mgmt_chann mgmt_chann may be set to
+    CVE-2026-23371  5.5  LOCAL  2026-03-25  In the Linux kernel, the following vulnerability has been resolved: sched/deadline: Fix missing ENQUEUE_REPLENISH during PI de-boosting Running stress
+    CVE-2026-23374  5.5  LOCAL  2026-03-25  In the Linux kernel, the following vulnerability has been resolved: blktrace: fix __this_cpu_read/write in preemptible context tracing_record_cmdline(
+    CVE-2026-23377  5.5  LOCAL  2026-03-25  In the Linux kernel, the following vulnerability has been resolved: ice: change XDP RxQ frag_size from DMA write length to xdp.frame_sz The only user 
+    CVE-2026-23442  5.5  LOCAL  2026-04-03  In the Linux kernel, the following vulnerability has been resolved: ipv6: add NULL checks for idev in SRv6 paths __in6_dev_get() can return NULL when 
+    CVE-2026-31420  5.5  LOCAL  2026-04-13  In the Linux kernel, the following vulnerability has been resolved: bridge: mrp: reject zero test interval to avoid OOM panic br_mrp_start_test() and 
+    CVE-2026-31560  5.5  LOCAL  2026-04-24  In the Linux kernel, the following vulnerability has been resolved: spi: spi-dw-dma: fix print error log when wait finish transaction If an error occu
+    CVE-2026-31777  5.5  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: ALSA: ctxfi: Check the error for index mapping The ctxfi driver blindly assumed a 
+    CVE-2026-43022  5.5  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: Bluetooth: hci_sync: hci_cmd_sync_queue_once() return -EEXIST if exists hci_cmd_sy
+    CVE-2026-43045  5.5  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: mshv: Fix error handling in mshv_region_pin The current error handling has two iss
+    CVE-2026-43095  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: ASoC: SDCA: Fix errors in IRQ cleanup IRQs are enabled through sdca_irq_populate()
+    CVE-2026-43115  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: srcu: Use irq_work to start GP in tiny SRCU Tiny SRCU's srcu_gp_start_if_needed() 
+    CVE-2026-43131  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: drm/amd/pm: Fix null pointer dereference issue If SMU is disabled, during RAS init
+    CVE-2026-43174  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: io_uring/zcrx: fix post open error handling Closing a queue doesn't guarantee that
+    CVE-2026-43191  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: drm/amd/display: Adjust PHY FSM transition to TX_EN-to-PLL_ON for TMDS on DCN35 [W
+    CVE-2026-43204  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: ASoC: qcom: q6asm: drop DSP responses for closed data streams 'Commit a354f030dbce
+    CVE-2026-43228  5.5  LOCAL  2026-05-06  In the Linux kernel, the following vulnerability has been resolved: hfs: Replace BUG_ON with error handling for CNID count checks In a06ec283e125 next
+    CVE-2026-43299  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: btrfs: do not ASSERT() when the fs flips RO inside btrfs_repair_io_failure() [BUG]
+    CVE-2026-43308  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: btrfs: don't BUG() on unexpected delayed ref type in run_one_delayed_ref() There i
+    CVE-2026-43310  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: media: verisilicon: Avoid G2 bus error while decoding H.264 and HEVC For the i.MX8
+    CVE-2026-43311  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: soc/tegra: pmc: Fix unsafe generic_handle_irq() call Currently, when resuming from
+    CVE-2026-43326  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: sched_ext: Fix SCX_KICK_WAIT deadlock by deferring wait to balance callback SCX_KI
+    CVE-2026-43344  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: perf/x86/intel/uncore: Fix die ID init and look up bugs In snbep_pci2phy_map_init(
+    CVE-2026-43443  5.5  LOCAL  2026-05-08  In the Linux kernel, the following vulnerability has been resolved: ASoC: amd: acp-mach-common: Add missing error check for clock acquisition The acp_
+    CVE-2025-71308  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: accel/amdxdna: Fix potential NULL pointer dereference in context cleanup aie_destr
+    CVE-2026-45897  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: netfilter: nft_counter: serialize reset with spinlock Add a global static spinlock
+    CVE-2026-45901  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: netfilter: nf_tables: revert commit_mutex usage in reset path It causes circular l
+    CVE-2026-45961  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: gfs2: fix memory leaks in gfs2_fill_super error path Fix two memory leaks in the g
+    CVE-2026-45963  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: ASoC: nau8821: Cancel delayed work on component remove Attempting to unload the dr
+    CVE-2026-46032  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: KVM: nSVM: Triple fault if restore host CR3 fails on nested #VMEXIT If loading L1'
+    CVE-2026-46092  5.5  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: wifi: rtw88: check for PCI upstream bridge existence pci_upstream_bridge() returns
+    CVE-2026-46153  5.5  LOCAL  2026-05-28  In the Linux kernel, the following vulnerability has been resolved: 8021q: delete cleared egress QoS mappings vlan_dev_set_egress_priority() currently
+    CVE-2025-71313  5.5  LOCAL  2026-06-03  In the Linux kernel, the following vulnerability has been resolved: PCI: endpoint: Add missing NULL check for alloc_workqueue() alloc_workqueue() can 
+    CVE-2026-46245  5.5  LOCAL  2026-06-03  In the Linux kernel, the following vulnerability has been resolved: drm/amd/display: Fix dc_link NULL handling in HPD init amdgpu_dm_hpd_init() may se
+    CVE-2026-46252  5.5  LOCAL  2026-06-03  In the Linux kernel, the following vulnerability has been resolved: regulator: core: fix locking in regulator_resolve_supply() error path If late enab
+    CVE-2026-46302  5.5  LOCAL  2026-06-08  In the Linux kernel, the following vulnerability has been resolved: selinux: allow multiple opens of /sys/fs/selinux/policy Currently there can only b
+    CVE-2026-52949  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: drm/ttm: Fix ttm_bo_shrink() infinite LRU walk on backup failure Apply the same fi
+    CVE-2026-52965  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: drm/ttm: Fix ttm_bo_swapout() infinite LRU walk on swapout failure When ttm_tt_swa
+    CVE-2026-53007  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: ice: fix potential NULL pointer deref in error path of ice_set_ringparam() ice_set
+    CVE-2026-53017  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: f2fs: fix data loss caused by incorrect use of nat_entry flag Data loss can occur 
+    CVE-2026-53027  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: fs/ntfs3: fix missing run load for vcn0 in attr_data_get_block_locked() When a com
+    CVE-2026-53102  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: wifi: mt76: Fix memory leak after mt76_connac_mcu_alloc_sta_req() mt76_connac_mcu_
+    CVE-2026-53106  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: bpf: Do not allow deleting local storage in NMI Currently, local storage may deadl
+    CVE-2026-53113  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: wifi: ath11k: fix memory leaks in beacon template setup The functions ath11k_mac_s
+    CVE-2026-53124  5.5  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: ublk: reset per-IO canceled flag on each fetch If a ublk server starts recovering 
+    CVE-2026-53222  5.5  LOCAL  2026-06-25  In the Linux kernel, the following vulnerability has been resolved: ptp: ocp: fix resource freeing order Commit a60fc3294a37 ("ptp: rework ptp_clock_u
+    CVE-2026-53257  5.5  LOCAL  2026-06-25  In the Linux kernel, the following vulnerability has been resolved: wifi: cfg80211: enforce HE/EHT cap/oper consistency Xiang Mei reports that mac8021
+    CVE-2026-53285  5.5  LOCAL  2026-06-26  In the Linux kernel, the following vulnerability has been resolved: drm/amd/display: Wrap DCN32 phantom-plane allocation in DC_RUN_WITH_PREEMPTION_ENA
+    CVE-2026-53292  5.5  LOCAL  2026-06-26  In the Linux kernel, the following vulnerability has been resolved: net: phonet: do not BUG_ON() in pn_socket_autobind() on failed bind syzbot reporte
+    CVE-2026-53308  5.5  LOCAL  2026-06-26  In the Linux kernel, the following vulnerability has been resolved: power: supply: max77705: Free allocated workqueue and fix removal order Use devm i
+    CVE-2026-53313  5.5  LOCAL  2026-06-26  In the Linux kernel, the following vulnerability has been resolved: drm/amd/display: Avoid NULL dereference in dc_dmub_srv error paths In dc_dmub_srv_
+    CVE-2026-64013  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: ACPI: button: Fix ACPI GPE handler leak during removal Commit a7e23ec17fee ("ACPI:
+    CVE-2026-64019  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: nvme-pci: fix dma mapping leak on data setup error We're leaking the initial DMA m
+    CVE-2026-64040  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: cachefiles: Fix error return when vfs_mkdir() fails When vfs_mkdir() fails, the er
+    CVE-2026-64079  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: netfilter: x_tables: allocate hook ops while under mutex arp/ip(6)t_register_table
+    CVE-2026-64146  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: erofs: fix metabuf leak in inode xattr initialization commit bb88e8da0025 ("erofs:
+    CVE-2026-64154  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: drm/msm/adreno: Fix a reference leak in a6xx_gpu_init() In a6xx_gpu_init(), node i
+    CVE-2026-64159  5.5  LOCAL  2026-07-19  In the Linux kernel, the following vulnerability has been resolved: netfs: Fix zeropoint update where i_size > remote_i_size Fix the update of the zer
+    CVE-2026-64325  5.5  LOCAL  2026-07-25  In the Linux kernel, the following vulnerability has been resolved: wifi: mt76: mt7921/mt7925: fix NULL dereference in CSA beacon This patch is based 
+    CVE-2026-68086  5.5  LOCAL  2026-08-10  In the Linux kernel, the following vulnerability has been resolved: mm/khugepaged: write all dirty file folios when collapsing [There is no upstream c
+    CVE-2026-98049  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: bpf: zero extend the result of an arena 32-bit cmpxchg bpf_convert_ctx_accesses() 
+    CVE-2026-98106  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: drm/pagemap: Prevent double migration of device pages A device-private folio migra
+    CVE-2026-98124  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: smb/client: invalidate fscache for fallocate range operations smb3_zero_range(), s
+    CVE-2026-98125  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: smb/client: fix stale page cache in insert/collapse range smb3_insert_range() and 
+    CVE-2026-98131  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: net: stmmac: fix dma mapping leak in stmmac_tso_xmit() In stmmac_tso_xmit(), if th
+    CVE-2026-98134  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: bpf: check_cond_jmp_op(): properly infer if register is null Nicholas Carlini repo
+    CVE-2026-98153  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: nvme: fix racy access to FDP placement id array nvme_query_fdp_info() is called pe
+    CVE-2026-100073  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: ext4: fix transaction overflow during writeback Commit 95ad8ee45cdb ("ext4: correc
+    CVE-2026-98162  5.5  LOCAL  2026-09-25  In the Linux kernel, the following vulnerability has been resolved: smb/server: fix tree connection leak in smb2_tree_connect() See the procedure belo
+    CVE-1999-0656  5.0  NETWORK  1999-01-01  The ugidd RPC interface, by design, allows remote attackers to enumerate valid usernames by specifying arbitrary UIDs that ugidd maps to local user an
+    CVE-2010-4563  5.0  NETWORK  2012-02-02  The Linux kernel, when using IPv6, allows remote attackers to determine whether a host is sniffing the network by sending an ICMPv6 Echo Request to a 
+    CVE-2026-43053  4.7  LOCAL  2026-05-01  In the Linux kernel, the following vulnerability has been resolved: xfs: close crash window in attr dabtree inactivation When inactivating an inode wi
+    CVE-2026-46008  4.7  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: mm/damon/core: fix damos_walk() vs kdamond_fn() exit race When kdamond_fn() main l
+    CVE-2026-46017  4.7  LOCAL  2026-05-27  In the Linux kernel, the following vulnerability has been resolved: mm: fix deferred split queue races during migration migrate_folio_move() records t
+    CVE-2026-46298  4.7  LOCAL  2026-06-08  In the Linux kernel, the following vulnerability has been resolved: pseries/papr-hvpipe: Fix race with interrupt handler While executing ->ioctl handl
+    CVE-2026-53008  4.7  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: ice: fix race condition in TX timestamp ring cleanup Fix a race condition between 
+    CVE-2026-53108  4.7  LOCAL  2026-06-24  In the Linux kernel, the following vulnerability has been resolved: powerpc/64s: Fix unmap race with PMD migration entries The following race is possi
+    CVE-2019-3819  4.4  LOCAL  2019-01-25  A flaw was found in the Linux kernel in the function hid_debug_events_read() in drivers/hid/hid-debug.c file which may enter an infinite loop with cer
+llama-cpp b13806: 0
+lvm2 2.03.31: 0
+pcre2 10.49: 0
+popt 1.19: 0
+qt6base 6.11.3: 0
+qt6declarative 6.11.3: 0
+util-linux 2.41.5: 1
+    CVE-2026-13595  6.8  LOCAL  2026-06-29  A flaw was found in the libblkid library of util-linux. During nested partition probing, the BSD, Minix, Solaris x86, and UnixWare partition probers c
+wayland 1.24.0: 0
+xkeyboard-config 2.38: 0
+
+Go modules (OSV):
+github.com/google/go-tpm v0.9.8: 0 
+golang.org/x/crypto v0.62.0: 0 
+golang.org/x/sys v0.51.0: 0 
+golang.org/x/net v0.65.0: 0 
+golang.org/x/term v0.49.0: 0 
+golang.org/x/sync v0.25.0: 0 
+filippo.io/age v1.4.0: 0 
+filippo.io/edwards25519 v1.2.0: 0 
+filippo.io/hpke v0.4.0: 0 
+filippo.io/nistec v0.0.4: 0 
+github.com/elastic/go-seccomp-bpf v1.6.0: 0 
+github.com/google/nftables v0.3.0: 0 
+github.com/mdlayher/netlink v1.11.2: 0 
+github.com/mdlayher/socket v0.8.0: 0 
+github.com/josharian/native v1.2.0: 0 
+
+Total: 147
+Not scanned, no entry in the NVD's product list: double-conversion 3.4.0; libargon2 20190702; libb2 0.98.1; libdrm 2.4.134; libpthread-stubs 0.5; qt6shadertools 6.11.3; vqt6wayland 6.11.3; wayland-protocols 1.48
+Requests that failed: none

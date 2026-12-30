@@ -1,0 +1,4 @@
+send
+expect vaultos> 60
+send poweroff
+sleep 3

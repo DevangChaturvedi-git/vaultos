@@ -1,0 +1,11 @@
+send
+expect vaultos> 60
+send app-test
+expect as the console app 180
+expect APP SANDBOX TEST (PASSED|FAILED) 60
+send sandbox-test
+expect SANDBOX SELF-TEST (PASSED|FAILED) 120
+send status
+expect vaultos> 60
+send gateway-test
+expect GATEWAY TEST (PASSED|FAILED) 60

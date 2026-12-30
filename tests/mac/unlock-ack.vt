@@ -1,0 +1,11 @@
+# Leave lockdown: acknowledge the reason, then the PIN.
+send
+expect vaultos> 180
+send unlock
+expect type 'reviewed'
+send reviewed
+expect PIN:
+secret ~/Desktop/vault-os/vm/test-secrets/test-pin.txt
+expect (state: RUNNING|error: .*|LEVEL [23]|state: LOCKDOWN|state: WIPED) 600
+send keys
+expect TLS sha256 30

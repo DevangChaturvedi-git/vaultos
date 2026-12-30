@@ -1,0 +1,28 @@
+package vmodel
+
+import (
+	"bytes"
+	"crypto/ed25519"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"filippo.io/age"
+)
+
+func TestPocForeignModelAccepted(t *testing.T) {
+	dev, _ := age.GenerateX25519Identity()
+	rcpt, _ := age.ParseX25519Recipient(dev.Recipient().String()) // attacker has only the public string
+	owner, _, _ := ed25519.GenerateKey(nil)
+	_, evil, _ := ed25519.GenerateKey(nil)
+	p := filepath.Join(t.TempDir(), "evil.vmodel")
+	f, _ := os.Create(p)
+	Encrypt(bytes.NewReader([]byte("GGUF attacker model")), f, evil, rcpt)
+	f.Close()
+	var out bytes.Buffer
+	_, err := Decrypt(p, &out, dev, owner)
+	t.Logf("model made with only the public recipient: err=%v content=%q", err, out.String())
+	if err != nil {
+		t.Fatal("NOT REPRODUCED")
+	}
+}

@@ -1,0 +1,9 @@
+# Normal boot: unlock with the PIN.
+send
+expect vaultos> 180
+send unlock
+expect PIN:
+secret ~/Desktop/vault-os/vm/test-secrets/test-pin.txt
+expect (state: RUNNING|error: .*|LEVEL [23]|state: LOCKDOWN|state: WIPED) 600
+send status
+expect vaultos> 30

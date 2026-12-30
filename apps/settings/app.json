@@ -1,0 +1,2 @@
+{ "id": "settings", "name": "Settings", "icon": "settings", "admin_only": false,
+  "min_size": [720, 480], "default_size": [900, 720], "single_instance": true }

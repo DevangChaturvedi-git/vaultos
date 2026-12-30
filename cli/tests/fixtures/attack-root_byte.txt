@@ -1,0 +1,8 @@
+started t4 (console log: ~/Desktop/vault-os/vm/t4/console.log)
+Kernel command line: console=ttyAMA0 panic=-1 lsm=lockdown,yama,landlock root=/dev/dm-0 rootfstype=erofs ro init=/sbin/vinit dm-mod.waitfor=PARTUUID=5a0e6f10-0a1a-4b5e-9d2a-7a1d0d0d0a01 dm-mod.create="vroot,,,ro,0 38048 verity 1 PARTUUID=5a0e6f10-0a1a-4b5e-9d2a-7a1d0d0d0a01 PARTUUID=5a0e6f10-0a1a-4b5e-9d2a-7a1d0d0d0a01 4096 4096 4756 4756 sha256 4db4f94a4d33ed4240f96267e79d712dd4025b982c9e673748edb6143b0447b7 e1687a3d5025ee5a282446f9bd4faa813437505278478cc1694546364a846bbf 2 panic_on_corruption ignore_zero_blocks" vaultos.slot=a vaultos.roothash=4db4f94a4d33ed4240f96267e79d712dd4025b982c9e673748edb6143b0447b7
+device-mapper: verity: sha256 using "sha256-lib"
+device-mapper: verity: 254:2: data block 1280 is corrupted
+Kernel panic - not syncing: dm-verity device corrupted
+Workqueue: kverityd verity_work
+PASS: dm-verity detected the change and stopped the boot
+PASS: vinit never came up on the changed root

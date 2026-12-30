@@ -1,0 +1,194 @@
+package gateway
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"vaultos/internal/users"
+)
+
+func srv(t *testing.T) *Server {
+	dir := t.TempDir()
+	db, _ := users.Load(filepath.Join(dir, "users.json"))
+	if err := db.Add("alice", []byte("correct horse battery"), "user"); err != nil {
+		t.Fatal(err)
+	}
+	return &Server{db: db, sessions: map[string]*session{}, use: map[string]*usage{}, ipFails: map[string][]time.Time{},
+		limits: defaultLimits, dir: dir}
+}
+
+func TestPocDisconnectSkipsQuota(t *testing.T) {
+	llm := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for i := 0; i < 200; i++ {
+			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":\"tok \"}}]}\n\n")
+			w.(http.Flusher).Flush()
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(2 * time.Millisecond):
+			}
+		}
+		fmt.Fprintf(w, "data: {\"choices\":[],\"usage\":{\"completion_tokens\":200}}\n\ndata: [DONE]\n\n")
+	}))
+	defer llm.Close()
+	s := srv(t)
+	s.llm = &http.Client{Transport: &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+		return net.Dial("tcp", llm.Listener.Addr().String())
+	}}}
+	run := func(cancelAfter int) int {
+		s.use = map[string]*usage{}
+		done := make(chan struct{})
+		g := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer close(done)
+			s.chat(w, r, &session{user: "alice", role: "user"})
+		}))
+		defer g.Close()
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		req, _ := http.NewRequestWithContext(ctx, "POST", g.URL, strings.NewReader(`{"messages":[{"role":"user","content":"hi"}]}`))
+		rsp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		buf, got := make([]byte, 4096), 0
+		for {
+			n, err := rsp.Body.Read(buf)
+			got += bytes.Count(buf[:n], []byte("tok "))
+			if err != nil || (cancelAfter > 0 && got >= cancelAfter) {
+				break
+			}
+		}
+		cancel()
+		rsp.Body.Close()
+		<-done
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		t.Logf("cancelAfter=%d: client received %d tokens, quota charged %d", cancelAfter, got, s.use["alice"].tokens)
+		return s.use["alice"].tokens
+	}
+	if n := run(0); n != 200 {
+		t.Fatalf("control run charged %d", n)
+	}
+	if n := run(150); n != 0 {
+		t.Fatalf("NOT REPRODUCED: charged %d", n)
+	}
+}
+
+func TestPocParallelLoginRace(t *testing.T) {
+	s := srv(t)
+	for i := 0; i < 19; i++ {
+		s.ipFails["192.0.2.1"] = append(s.ipFails["192.0.2.1"], time.Now())
+	}
+	var peak uint64
+	stop := make(chan struct{})
+	go func() {
+		for {
+			select {
+			case <-stop:
+				return
+			case <-time.After(5 * time.Millisecond):
+				var m runtime.MemStats
+				runtime.ReadMemStats(&m)
+				peak = max(peak, m.HeapAlloc)
+			}
+		}
+	}()
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	codes := map[int]int{}
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r := httptest.NewRequest("POST", "/api/login", strings.NewReader(`{"User":"nobody","Password":"x"}`))
+			w := httptest.NewRecorder()
+			s.login(w, r)
+			mu.Lock()
+			codes[w.Code]++
+			mu.Unlock()
+		}()
+	}
+	wg.Wait()
+	close(stop)
+	t.Logf("19 failures already recorded, 8 parallel logins: status counts %v, peak heap %d MiB", codes, peak>>20)
+	if codes[401] <= 1 {
+		t.Fatal("NOT REPRODUCED")
+	}
+}
+
+func TestPocUnknownUserAction(t *testing.T) {
+	s := srv(t)
+	w := httptest.NewRecorder()
+	s.admin(w, httptest.NewRequest("POST", "/api/admin/users/alice/no-such-action", nil), &session{user: "root", role: "admin"})
+	t.Logf("unknown action: %d %s", w.Code, w.Body)
+	if w.Code != 200 {
+		t.Fatal("NOT REPRODUCED")
+	}
+}
+
+// A slowed-down question waits 3 seconds before it is stored. The account is deleted in that time,
+// and a new person gets an account with the same name.
+func TestPocDeletedUsersChatReappears(t *testing.T) {
+	s := srv(t)
+	s.llm = &http.Client{Transport: &http.Transport{DialContext: func(context.Context, string, string) (net.Conn, error) {
+		return nil, fmt.Errorf("no LLM in this test")
+	}}}
+	now := time.Now()
+	s.use["alice"] = &usage{day: now.UTC().Format("2006-01-02"), throttled: true}
+	for i := 0; i < 60; i++ {
+		s.use["alice"].hour = append(s.use["alice"].hour, now.Add(-2*time.Minute))
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		r := httptest.NewRequest("POST", "/api/chat", strings.NewReader(`{"messages":[{"role":"user","content":"my private question"}]}`))
+		s.chat(httptest.NewRecorder(), r, &session{user: "alice", role: "user"})
+	}()
+	time.Sleep(500 * time.Millisecond)
+	w := httptest.NewRecorder()
+	s.deleteUser(w, &session{user: "root", role: "admin"}, "alice")
+	if w.Code != 200 {
+		t.Fatalf("control failed: delete gave %d %s", w.Code, w.Body)
+	}
+	<-done
+	if err := s.db.Add("alice", []byte("a different person's password"), "user"); err != nil {
+		t.Fatal(err)
+	}
+	w = httptest.NewRecorder()
+	s.chats(w, httptest.NewRequest("GET", "/api/chats", nil), &session{user: "alice", role: "user"})
+	t.Logf("chats of the new alice: %s", w.Body)
+	if !strings.Contains(w.Body.String(), "my private question") {
+		t.Fatal("NOT REPRODUCED")
+	}
+}
+
+// Somebody walks away from an open desktop. The shell asks /api/me every 20 seconds, which counts as use.
+func TestPocIdleLogoutNeverHappens(t *testing.T) {
+	s := srv(t)
+	ss := &session{user: "alice", role: "user", created: time.Now(), lastUse: time.Now()}
+	s.sessions["tok"] = ss
+	poll := func() int {
+		r := httptest.NewRequest("GET", "/api/me", nil)
+		r.AddCookie(&http.Cookie{Name: "vs", Value: "tok"})
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		return w.Code
+	}
+	for idle := time.Duration(0); idle < time.Hour; idle += 20 * time.Second {
+		ss.lastUse = ss.lastUse.Add(-20 * time.Second) // 20 seconds pass
+		if c := poll(); c != 200 {
+			t.Fatalf("NOT REPRODUCED: logged out after %v", idle)
+		}
+	}
+	t.Logf("still logged in after an hour without any key or mouse input (limit: %v)", idleTimeout)
+}

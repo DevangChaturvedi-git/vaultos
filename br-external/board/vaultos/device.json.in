@@ -1,0 +1,11 @@
+{
+  "address": "10.0.2.15/24",
+  "boot_disk": "/dev/vda",
+  "data_device": "/dev/vdb",
+  "model_device": "/dev/vdc",
+  "version_code": @VERSION_CODE@,
+  "wipe_enabled": @WIPE@,
+  "threads": 4,
+  "context": 4096,
+  "test_fail_boot": @FAILBOOT@
+}

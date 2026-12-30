@@ -1,0 +1,42 @@
+package gateway
+
+import (
+	"io"
+	"log"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultos/internal/users"
+)
+
+// Only the exact name and password log in. Slow on purpose: every try computes a real password hash.
+// The account is unlocked and the failure lists are emptied each time, so that the check itself is reached.
+func FuzzLogin(f *testing.F) {
+	log.SetOutput(io.Discard)
+	dir, _ := os.MkdirTemp("", "gw")
+	db, _ := users.Load(filepath.Join(dir, "users.json"))
+	const pw = "correct horse battery"
+	db.Add("alice", []byte(pw), "user")
+	f.Add("alice", pw)
+	f.Add("alice", pw+"\x00")
+	f.Add("Alice", pw)
+	f.Add("alice", "")
+	f.Add("../alice", pw)
+	f.Fuzz(func(t *testing.T, name, password string) {
+		db.Update("alice", func(u *users.User) { u.Failures, u.LockedUntil = 0, time.Time{} })
+		s := &Server{db: db, dir: dir, limits: defaultLimits, use: map[string]*usage{}, ipFails: map[string][]time.Time{}, sessions: map[string]*session{}}
+		res := s.checkLogin(t.Context(), "192.0.2.1", name, []byte(password))
+		if want := name == "alice" && password == pw; res.ok != want {
+			t.Fatalf("login %q %q: ok=%v", name, password, res.ok)
+		}
+		w := httptest.NewRecorder()
+		s.login(w, httptest.NewRequest("POST", "/api/login", strings.NewReader(name+password))) // any bytes as the body
+		if w.Code == 200 {
+			t.Fatalf("logged in with the body %q", name+password)
+		}
+	})
+}

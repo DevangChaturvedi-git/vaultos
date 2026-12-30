@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_VAULTOS_PATH/package/vqt6wayland/Config.in"
+source "$BR2_EXTERNAL_VAULTOS_PATH/package/vaultos-ui/Config.in"

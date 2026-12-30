@@ -1,0 +1,5 @@
+# Switch the network API on (it is off by default).
+send
+expect vaultos> 60
+send network-api on
+expect vaultos> 60

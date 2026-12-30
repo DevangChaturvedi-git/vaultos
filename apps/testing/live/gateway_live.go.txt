@@ -1,0 +1,62 @@
+package gateway
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultos/internal/users"
+)
+
+// Serves the real gateway handler for the app tests. Only the LLM is a test double.
+// Plain HTTP and the X-Test-Session header exist only here: QML's own HTTP client cannot set cookies.
+func TestServeForApps(t *testing.T) {
+	os.RemoveAll(GwDir)
+	os.MkdirAll(GwDir, 0700)
+	db, err := users.Load(GwDir + "/users.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{db: db, sessions: map[string]*session{}, use: map[string]*usage{}, ipFails: map[string][]time.Time{},
+		limits: defaultLimits, dir: GwDir}
+	for name, role := range map[string]string{"ana": "admin", "bob": "user"} {
+		if err := db.Add(name, []byte("live test password"), role); err != nil {
+			t.Fatal(err)
+		}
+		s.sessions[name] = &session{user: name, role: role, created: time.Now(), lastUse: time.Now()}
+	}
+	llm := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, word := range strings.Fields("This is a test answer from a small stand-in program. The real private LLM runs only inside VaultOS, not in this preview.")[:20] {
+			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":\"%s \"}}]}\n\n", word)
+			w.(http.Flusher).Flush()
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(25 * time.Millisecond):
+			}
+		}
+		fmt.Fprint(w, "data: {\"choices\":[],\"usage\":{\"completion_tokens\":20},\"timings\":{\"predicted_per_second\":0.5}}\n\ndata: [DONE]\n\n")
+	}))
+	defer llm.Close()
+	s.llm = &http.Client{Transport: &http.Transport{DialContext: func(context.Context, string, string) (net.Conn, error) {
+		return net.Dial("tcp", llm.Listener.Addr().String())
+	}}}
+	srv := &http.Server{Addr: ":8080", Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if n := r.Header.Get("X-Test-Session"); n != "" {
+			r.AddCookie(&http.Cookie{Name: "vs", Value: n})
+		}
+		s.ServeHTTP(w, r)
+	})}
+	go srv.ListenAndServe()
+	d, err := time.ParseDuration(os.Getenv("LIVE_FOR"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(d)
+}

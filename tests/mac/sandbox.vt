@@ -1,0 +1,4 @@
+send
+expect vaultos> 60
+send sandbox-test
+expect (SANDBOX SELF-TEST PASSED|SANDBOX SELF-TEST FAILED|result: .*|error) 120

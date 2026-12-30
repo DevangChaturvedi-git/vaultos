@@ -1,0 +1,6 @@
+send
+expect vaultos> 60
+send unlock-user
+expect user name to unlock:
+send admin
+expect (account unlocked|error: .*) 60

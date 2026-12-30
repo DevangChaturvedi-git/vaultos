@@ -1,0 +1,75 @@
+Keymap: one sealed memory file instead of a writable shared one, so that an app cannot change the keyboard of another app.
+
+--- a/src/compositor/compositor_api/qwaylandkeyboard.cpp	2026-12-30 03:01:38.707204561 +0530
++++ b/src/compositor/compositor_api/qwaylandkeyboard.cpp	2026-12-30 03:01:38.758707411 +0530
+@@ -295,33 +295,25 @@
+ }
+ 
+ #if QT_CONFIG(xkbcommon)
+-static int createAnonymousFile(size_t size)
++// The keymap goes to every client. The file is sealed before that, so that no client can change it for the others.
++static int createSealedFile(const char *data, size_t size)
+ {
+-    QString path = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+-    if (path.isEmpty())
+-        return -1;
+-
+-    QByteArray name = QFile::encodeName(path + QStringLiteral("/qtwayland-XXXXXX"));
+-
+-    int fd = mkstemp(name.data());
++    int fd = memfd_create("keymap", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+     if (fd < 0)
+         return -1;
+-
+-    long flags = fcntl(fd, F_GETFD);
+-    if (flags == -1 || fcntl(fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
+-        close(fd);
+-        fd = -1;
++    size_t done = 0;
++    while (done < size) {
++        ssize_t n = write(fd, data + done, size - done);
++        if (n <= 0) {
++            close(fd);
++            return -1;
++        }
++        done += size_t(n);
+     }
+-    unlink(name.constData());
+-
+-    if (fd < 0)
+-        return -1;
+-
+-    if (ftruncate(fd, size) < 0) {
++    if (fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL) < 0) {
+         close(fd);
+         return -1;
+     }
+-
+     return fd;
+ }
+ 
+@@ -336,21 +328,9 @@
+     keymap_size = strlen(keymap_str) + 1;
+     if (keymap_fd >= 0)
+         close(keymap_fd);
+-    keymap_fd = createAnonymousFile(keymap_size);
+-    if (keymap_fd < 0) {
+-        qWarning("Failed to create anonymous file of size %lu", static_cast<unsigned long>(keymap_size));
+-        return;
+-    }
+-
+-    keymap_area = static_cast<char *>(mmap(nullptr, keymap_size, PROT_READ | PROT_WRITE, MAP_SHARED, keymap_fd, 0));
+-    if (keymap_area == MAP_FAILED) {
+-        close(keymap_fd);
+-        keymap_fd = -1;
+-        qWarning("Failed to map shared memory segment");
+-        return;
+-    }
+-
+-    strcpy(keymap_area, keymap_str);
++    keymap_fd = createSealedFile(keymap_str, keymap_size);
++    if (keymap_fd < 0)
++        qWarning("Failed to create the keymap file of size %lu", static_cast<unsigned long>(keymap_size));
+     free(keymap_str);
+ 
+     mXkbState.reset(xkb_state_new(keymap));

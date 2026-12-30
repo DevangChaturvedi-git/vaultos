@@ -1,0 +1,24 @@
+started u1 (console log: ~/Desktop/vault-os/vm/u1/console.log)
+VaultOS 0.1.0 - state: LOCKED
+VaultOS 0.1.0 - state: RUNNING
+install v2: 200 {"ok":true,"rebooting":true,"slot":"b","version":"0.2.0"}
+PASS: release 2 bundle accepted
+VaultOS 0.2.0 - state: RUNNING
+"ident":"vaultos/2/f8d58310f35517f2852dd6726537e1a64c81f81593843c3e59afb1e03accd548"
+"slot":"b"
+"version":"0.2.0"
+PASS: now running release 0.2.0 from slot b
+install v1 over v2: 400 {"error":"release 1 is not newer than the running release 2"}
+PASS: older release 1 bundle refused
+tampered bundle: 400 {"error":"update signature is not valid"}
+PASS: bundle with one changed byte refused
+install v3 (fails to start): 200 {"ok":true,"rebooting":true,"slot":"a","version":"0.3.0"}
+BdsDxe: starting Boot0100 "VaultOS A" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\a.efi
+BdsDxe: starting Boot0101 "VaultOS B" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\b.efi
+BdsDxe: starting Boot0100 "VaultOS A" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\a.efi
+vinit: trial boot of slot a failed (test image: simulated start failure): returning to the previous release
+BdsDxe: starting Boot0101 "VaultOS B" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\b.efi
+VaultOS 0.2.0 - state: RUNNING
+"slot":"b"
+"version":"0.2.0"
+PASS: after the failed update the device is back on release 0.2.0 (slot b)

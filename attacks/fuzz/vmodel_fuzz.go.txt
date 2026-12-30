@@ -1,0 +1,49 @@
+package vmodel
+
+import (
+	"bytes"
+	"crypto/ed25519"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"filippo.io/age"
+)
+
+// A fixed test key, so that every fuzz worker agrees on it.
+var signer = ed25519.NewKeyFromSeed(bytes.Repeat([]byte{7}, 32))
+
+var plain = bytes.Repeat([]byte("model bytes "), 1000)
+
+// Any input either decrypts to exactly the original model or is refused. Never a crash, never other output.
+func FuzzModelContainer(f *testing.F) {
+	// Every fuzz worker must use the same key and seed file, so the first one saves them.
+	dir := filepath.Join(os.TempDir(), "vmodel-fuzz-v2")
+	keyFile, p := filepath.Join(dir, "key"), filepath.Join(dir, "seed")
+	if _, err := os.Stat(p); err != nil {
+		id, _ := age.GenerateX25519Identity()
+		os.MkdirAll(dir, 0700)
+		os.WriteFile(keyFile, []byte(id.String()), 0600)
+		w, _ := os.Create(p)
+		Encrypt(bytes.NewReader(plain), w, signer, id.Recipient())
+		w.Close()
+	}
+	key, _ := os.ReadFile(keyFile)
+	id, err := age.ParseX25519Identity(string(key))
+	if err != nil {
+		f.Fatal(err)
+	}
+	good, _ := os.ReadFile(p)
+	f.Add(good)
+	f.Add(good[:hdrSize])
+	f.Add([]byte(magic))
+	f.Add(append(append([]byte{}, good[:16]...), bytes.Repeat([]byte{0xff}, 64)...)) // negative length
+	f.Fuzz(func(t *testing.T, b []byte) {
+		p := filepath.Join(t.TempDir(), "m")
+		os.WriteFile(p, b, 0600)
+		var out bytes.Buffer
+		if _, err := Decrypt(p, &out, id, signer.Public().(ed25519.PublicKey)); err == nil && !bytes.Equal(out.Bytes(), plain) {
+			t.Fatalf("accepted a different model of %d bytes", out.Len())
+		}
+	})
+}

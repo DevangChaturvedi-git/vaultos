@@ -1,0 +1,35 @@
+# Never in Git: secrets, VM disks, models, build output, downloaded sources
+*.key
+*.agekey
+*secret*
+vault-os-secrets/
+*.img
+*.img.xz
+*.raw
+*.raw.xz
+*.qcow2
+*.gguf
+*.vmodel
+*.fd
+*.fd.xz
+models/
+images/
+vm/
+bin/
+dist/
+out/
+.brew-install*.log
+third_party/*
+!third_party/LOCK.txt
+!third_party/stub-*/
+
+# raw pictures of test runs; chosen ones are copied to docs/
+tests/results/desktop/
+
+# each owner has their own keys
+keys/mine/
+fw/*.fd
+
+# fake disks of the rogue test, made for one test VM
+tests/rogue/*.xz
+__pycache__/

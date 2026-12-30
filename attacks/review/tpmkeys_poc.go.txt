@@ -1,0 +1,137 @@
+package tpmkeys
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/google/go-tpm/tpm2"
+
+	"vaultos/internal/audit"
+)
+
+var pocNV = []byte("derived from the device secret")
+
+// pocAnchor does the same as vault.tpmAnchor, on the test TPM.
+type pocAnchor struct{ d *Dev }
+
+func pocHead(h audit.Head) []byte {
+	m, _ := hex.DecodeString(h.MAC)
+	return append(binary.BigEndian.AppendUint64(nil, h.Seq), m...)
+}
+func (a pocAnchor) Create(h audit.Head) error { return a.d.CreateAuditHead(pocNV, pocHead(h)) }
+func (a pocAnchor) Save(h audit.Head) error   { return a.d.SetAuditHead(pocNV, pocHead(h)) }
+func (a pocAnchor) Load() (audit.Head, error) {
+	b, err := a.d.AuditHead(pocNV)
+	if err != nil {
+		return audit.Head{}, err
+	}
+	return audit.Head{Seq: binary.BigEndian.Uint64(b), MAC: hex.EncodeToString(b[8:])}, nil
+}
+
+func undefineAudit(t *testing.T, d *Dev) {
+	rsp, err := tpm2.NVReadPublic{NVIndex: NVAudit}.Execute(d.t)
+	must(t, err)
+	_, err = tpm2.NVUndefineSpace{AuthHandle: tpm2.AuthHandle{Handle: tpm2.TPMRHOwner, Auth: tpm2.PasswordAuth(nil)},
+		NVIndex: tpm2.NamedHandle{Handle: NVAudit, Name: rsp.NVName}}.Execute(d.t)
+	must(t, err)
+}
+
+// cutLog writes five serious records after the first one and keeps only three records.
+// It shows that this alone is detected, and returns the saved position that the short log needs.
+func cutLog(t *testing.T) (*Dev, string, []byte) {
+	d := startTPM(t)
+	key, p := []byte("k"), filepath.Join(t.TempDir(), "a.log")
+	l, err := audit.Create(p, key, pocAnchor{d})
+	must(t, err)
+	for i := 0; i < 5; i++ {
+		l.Add(2, "x", "e", "")
+	}
+	b, _ := os.ReadFile(p)
+	var third audit.Record // the attacker has read the log
+	must(t, json.Unmarshal([]byte(strings.Split(string(b), "\n")[2]), &third))
+	early := pocHead(audit.Head{Seq: third.Seq, MAC: third.MAC})
+	must(t, os.WriteFile(p, []byte(strings.Join(strings.SplitAfter(string(b), "\n")[:3], "")), 0600))
+	if _, err := audit.Open(p, key, pocAnchor{d}); err == nil {
+		t.Fatal("control failed: the cut was not detected")
+	} else {
+		t.Logf("control: cut detected: %v", err)
+	}
+	return d, p, early
+}
+
+func reopened(t *testing.T, d *Dev, p, how string) {
+	_, err := audit.Open(p, []byte("k"), pocAnchor{d})
+	t.Logf("%s, 3 of 6 records gone: Open err=%v", how, err)
+	if err != nil {
+		t.Fatal("NOT REPRODUCED")
+	}
+}
+
+func TestPocAuditHeadDeleted(t *testing.T) {
+	d, p, _ := cutLog(t)
+	undefineAudit(t, d)
+	reopened(t, d, p, "counter deleted")
+}
+
+// The attacker makes an index with the same address and size, but without the secret password.
+func TestPocAuditHeadReplacedByOwnIndex(t *testing.T) {
+	d, p, early := cutLog(t)
+	undefineAudit(t, d)
+	_, err := tpm2.NVDefineSpace{AuthHandle: tpm2.TPMRHOwner, PublicInfo: tpm2.New2B(tpm2.TPMSNVPublic{
+		NVIndex: NVAudit, NameAlg: tpm2.TPMAlgSHA256, DataSize: uint16(len(early)),
+		Attributes: tpm2.TPMANV{AuthWrite: true, AuthRead: true, OwnerRead: true, NoDA: true, NT: tpm2.TPMNTOrdinary},
+	})}.Execute(d.t)
+	must(t, err)
+	rsp, err := tpm2.NVReadPublic{NVIndex: NVAudit}.Execute(d.t)
+	must(t, err)
+	_, err = tpm2.NVWrite{AuthHandle: tpm2.AuthHandle{Handle: NVAudit, Name: rsp.NVName, Auth: tpm2.PasswordAuth(nil)},
+		NVIndex: tpm2.NamedHandle{Handle: NVAudit, Name: rsp.NVName},
+		Data:    tpm2.TPM2BMaxNVBuffer{Buffer: early}}.Execute(d.t)
+	must(t, err)
+	reopened(t, d, p, "saved position replaced by the attacker's own index")
+}
+
+// After a wipe, setup makes the anti-rollback counter again. It must still accept the next release.
+func TestPocWipeRaisesRollbackCounter(t *testing.T) {
+	after := func(saves int) uint64 {
+		d := startTPM(t)
+		must(t, d.EnsureCounter())
+		must(t, d.RaiseCounter(1))
+		must(t, d.CreateAuditHead(pocNV, make([]byte, 40)))
+		for i := 0; i < saves; i++ {
+			must(t, d.SetAuditHead(pocNV, make([]byte, 40)))
+		}
+		must(t, d.ClearStorage(nil))
+		must(t, d.EnsureCounter())
+		v, err := d.Counter()
+		must(t, err)
+		t.Logf("release 1, %d saves, then a wipe: the new anti-rollback counter starts at %d", saves, v)
+		return v
+	}
+	if few, many := after(0), after(300); many <= few+1 {
+		t.Fatal("NOT REPRODUCED")
+	}
+}
+
+// The owner changes the PIN because somebody saw it. That person has an older copy of the disk's
+// header, which holds the key sealed under the old PIN.
+func TestPocOldPinWorksWithOldHeader(t *testing.T) {
+	f := setup(t, 1)
+	oldHeader := f.sealed
+	s, err := f.d.Seal(f.secret, []byte("a new PIN 77"), &f.rk.PublicKey) // what changePIN does
+	must(t, err)
+	ap := f.approve(t, 1, ident)
+	if _, err := f.d.Unseal(s, f.pin, &f.rk.PublicKey, ap); err == nil {
+		t.Fatal("control failed: the new header opens with the old PIN")
+	}
+	got, err := f.d.Unseal(oldHeader, f.pin, &f.rk.PublicKey, ap)
+	t.Logf("old PIN with the old header after the change: err=%v, same secret=%v", err, string(got) == string(f.secret))
+	if err != nil {
+		t.Fatal("NOT REPRODUCED")
+	}
+}

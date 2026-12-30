@@ -1,0 +1,78 @@
+package gateway
+
+import (
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultos/internal/users"
+)
+
+type noLLM struct{}
+
+func (noLLM) RoundTrip(r *http.Request) (*http.Response, error) {
+	b, _ := io.ReadAll(r.Body)
+	for _, bad := range []string{"logprobs", "n_probs", "grammar", "chat_parser", "\"tools\""} {
+		// The body holds user text as JSON strings, where quotes are escaped. A bare key means that it was injected.
+		if strings.Contains(string(b), "\""+strings.Trim(bad, "\"")+"\":") {
+			panic("forbidden field reached the LLM: " + bad)
+		}
+	}
+	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("data: {\"usage\":{\"completion_tokens\":1}}\n\n"))}, nil
+}
+
+// No request crashes the gateway, and only an admin session gets a 200 from an admin path.
+func FuzzGateway(f *testing.F) {
+	log.SetOutput(io.Discard)
+	dir, _ := os.MkdirTemp("", "gw")
+	db, _ := users.Load(filepath.Join(dir, "users.json"))
+	db.Add("alice", []byte("correct horse battery"), "user")
+	f.Add("POST", "/api/chat", `{"messages":[{"role":"user","content":"hi"}],"max_tokens":5}`, true)
+	f.Add("POST", "/api/chat", `{"messages":[{"role":"system","content":"x"}],"logprobs":true}`, true)
+	f.Add("POST", "/api/chat", `{"messages":null,"max_tokens":-1}`, true)
+	f.Add("GET", "/api/me", "", true)
+	f.Add("GET", "/api/admin/users", "", true)
+	f.Add("POST", "/api/admin/users/alice/quota", `{"DailyTokens":-5}`, true)
+	f.Add("POST", "/api/logout", "", true)
+	f.Add("GET", "/api/../props", "", false)
+	f.Add("GET", "/api/chats", "", true)
+	f.Add("GET", "/api/chats/1", "", true)
+	f.Add("DELETE", "/api/chats/../../users", "", true)
+	f.Add("POST", "/api/chat", `{"messages":[{"role":"user","content":"hi"}],"chat_id":"../../users"}`, true)
+	f.Add("PUT", "/api/me/prefs", `{"dark":false,"scale":1.25}`, true)
+	f.Add("PUT", "/api/admin/limits", `{"daily_tokens":100}`, true)
+	f.Add("POST", "/api/admin/console", `{"cmd":"status"}`, true)
+	f.Add("DELETE", "/api/admin/users/alice", "", true)
+	f.Fuzz(func(t *testing.T, method, path, body string, loggedIn bool) {
+		if path == "/api/login" || path == "/api/me/password" { // hashing makes it slow; covered by the review proofs
+			return
+		}
+		now := time.Now()
+		s := &Server{db: db, dir: dir, limits: defaultLimits, use: map[string]*usage{}, ipFails: map[string][]time.Time{}, llm: &http.Client{Transport: noLLM{}},
+			sessions: map[string]*session{"tok": {user: "alice", role: "user", created: now, lastUse: now}}}
+		r := (&http.Request{Method: method, URL: &url.URL{Path: path}, Header: http.Header{"X-Vaultos": {"1"}},
+			Body: io.NopCloser(strings.NewReader(body)), RemoteAddr: "192.0.2.1:1"}).WithContext(t.Context())
+		if loggedIn {
+			r.Header.Set("Cookie", "vs=tok")
+		}
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if strings.Contains(w.Body.String(), "internal error") {
+			t.Fatalf("handler panicked on %q %q %q", method, path, body)
+		}
+		public := path == "/api/health"
+		if w.Code == 200 && !public && (!loggedIn || strings.HasPrefix(path, "/api/admin/")) {
+			t.Fatalf("200 without permission: %q %q", method, path)
+		}
+		if _, ok := db.Get("alice"); !ok {
+			t.Fatalf("the account is gone after %q %q", method, path)
+		}
+	})
+}

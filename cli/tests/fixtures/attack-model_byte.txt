@@ -1,0 +1,6 @@
+started t5 (console log: ~/Desktop/vault-os/vm/t5/console.log)
+VaultOS 0.1.0 - state: LOCKED
+VaultOS 0.1.0 - state: LOCKDOWN
+LEVEL 2: encrypted model failed authentication: model integrity: failed to decrypt and authenticate payload chunk, file may be corrupted or tampered with — rebooting into lockdown
+reason: encrypted model failed authentication: model integrity: failed to decrypt and authenticate payload chunk, file may be corrupted or tampered with
+PASS: tampered model rejected (level 2)

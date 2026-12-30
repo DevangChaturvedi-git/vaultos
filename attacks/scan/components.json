@@ -1,0 +1,204 @@
+{
+ "made": "2026-12-30",
+ "from": "Buildroot 2026.11 show-info for vaultos_qemu_aarch64_defconfig (desktop image); linux and llama-cpp versions as pinned in scripts/build.sh",
+ "components": [
+  {
+   "name": "cryptsetup",
+   "version": "2.8.9",
+   "cpe": "cpe:2.3:a:cryptsetup_project:cryptsetup:2.8.9:*:*:*:*:*:*:*",
+   "license": "Apache-2.0, CC-BY-SA-4.0, GPL-2.0+ (programs), LGPL-2.1+ (library)"
+  },
+  {
+   "name": "double-conversion",
+   "version": "3.4.0",
+   "cpe": null,
+   "license": "BSD-3-Clause"
+  },
+  {
+   "name": "e2fsprogs",
+   "version": "1.47.4",
+   "cpe": "cpe:2.3:a:e2fsprogs_project:e2fsprogs:1.47.4:*:*:*:*:*:*:*",
+   "license": "GPL-2.0, MIT-like with advertising clause (libss and libet)"
+  },
+  {
+   "name": "expat",
+   "version": "2.11.0",
+   "cpe": "cpe:2.3:a:libexpat_project:libexpat:2.11.0:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "fontconfig",
+   "version": "2.17.1",
+   "cpe": "cpe:2.3:a:fontconfig_project:fontconfig:2.17.1:*:*:*:*:*:*:*",
+   "license": "fontconfig license"
+  },
+  {
+   "name": "freetype",
+   "version": "2.14.3",
+   "cpe": "cpe:2.3:a:freetype:freetype:2.14.3:*:*:*:*:*:*:*",
+   "license": "FTL or GPL-2.0+"
+  },
+  {
+   "name": "gcc-final",
+   "version": "15.3.0",
+   "cpe": "cpe:2.3:a:gnu:gcc:15.3.0:*:*:*:*:*:*:*",
+   "license": "GPL-3.0-with-GCC-exception"
+  },
+  {
+   "name": "glibc",
+   "version": "2.44-92-gc7f65355ebd788c705ef6dddd6030bab679f7791",
+   "cpe": "cpe:2.3:a:gnu:glibc:2.44:*:*:*:*:*:*:*",
+   "license": "GPL-2.0+ (programs), LGPL-2.1+, BSD-2-Clause, BSD-3-Clause, BSL-1.0, FSFAP, ISC, other permissive licenses, public domain (library), LGPL-3.0+ (sysdeps/htl/raise.c, for Hurd only), GPL-3.0+ (scripts/move-if-change), GPL-3.0+ WITH Texinfo-exception (manual/texinfo.tex), GFDL-1.3-or-later (manual)"
+  },
+  {
+   "name": "harfbuzz",
+   "version": "15.0.0",
+   "cpe": "cpe:2.3:a:harfbuzz_project:harfbuzz:15.0.0:*:*:*:*:*:*:*",
+   "license": "MIT, ISC (ucdn library)"
+  },
+  {
+   "name": "json-c",
+   "version": "0.19",
+   "cpe": "cpe:2.3:a:json-c:json-c:0.19:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "libaio",
+   "version": "0.3.113",
+   "cpe": "cpe:2.3:a:libaio_project:libaio:0.3.113:*:*:*:*:*:*:*",
+   "license": "LGPL-2.1+"
+  },
+  {
+   "name": "libargon2",
+   "version": "20190702",
+   "cpe": null,
+   "license": "CC0-1.0 or Apache-2.0"
+  },
+  {
+   "name": "libb2",
+   "version": "0.98.1",
+   "cpe": null,
+   "license": "CC0-1.0"
+  },
+  {
+   "name": "libdrm",
+   "version": "2.4.134",
+   "cpe": null,
+   "license": "MIT"
+  },
+  {
+   "name": "libffi",
+   "version": "3.8.0",
+   "cpe": "cpe:2.3:a:libffi_project:libffi:3.8.0:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "libpng",
+   "version": "1.6.59",
+   "cpe": "cpe:2.3:a:libpng:libpng:1.6.59:*:*:*:*:*:*:*",
+   "license": "Libpng-2.0"
+  },
+  {
+   "name": "libpthread-stubs",
+   "version": "0.5",
+   "cpe": null,
+   "license": "MIT"
+  },
+  {
+   "name": "libxkbcommon",
+   "version": "1.9.2",
+   "cpe": "cpe:2.3:a:xkbcommon:libxkbcommon:1.9.2:*:*:*:*:*:*:*",
+   "license": "MIT/X11"
+  },
+  {
+   "name": "libxml2",
+   "version": "2.15.4",
+   "cpe": "cpe:2.3:a:xmlsoft:libxml2:2.15.4:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "libzlib",
+   "version": "1.4",
+   "cpe": "cpe:2.3:a:zlib:zlib:1.4:*:*:*:*:*:*:*",
+   "license": "Zlib"
+  },
+  {
+   "name": "linux",
+   "version": "6.18.71",
+   "cpe": "cpe:2.3:o:linux:linux_kernel:6.18.71:*:*:*:*:*:*:*",
+   "license": "GPL-2.0"
+  },
+  {
+   "name": "llama-cpp",
+   "version": "b13806",
+   "cpe": "cpe:2.3:a:ggml:llama.cpp:b13806:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "lvm2",
+   "version": "2.03.31",
+   "cpe": "cpe:2.3:a:redhat:lvm2:2.03.31:*:*:*:*:*:*:*",
+   "license": "GPL-2.0, LGPL-2.1"
+  },
+  {
+   "name": "pcre2",
+   "version": "10.49",
+   "cpe": "cpe:2.3:a:pcre:pcre2:10.49:*:*:*:*:*:*:*",
+   "license": "BSD-3-Clause"
+  },
+  {
+   "name": "popt",
+   "version": "1.19",
+   "cpe": "cpe:2.3:a:popt_project:popt:1.19:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "qt6base",
+   "version": "6.11.3",
+   "cpe": "cpe:2.3:a:qt:qt:6.11.3:*:*:*:*:*:*:*",
+   "license": "GPL-2.0+ or LGPL-3.0, GPL-3.0 with exception (tools), GFDL-1.3 (docs), Apache-2.0, BSD-3-Clause, BSL-1.0, MIT"
+  },
+  {
+   "name": "qt6declarative",
+   "version": "6.11.3",
+   "cpe": "cpe:2.3:a:qt:qtdeclarative:6.11.3:*:*:*:*:*:*:*",
+   "license": "LGPL-3.0 or GPL-3.0 or GPL-2.0, BSD-3-Clause (docs), GFDL-1.3 no invariants (docs), BSD-3-Clause (examples), GPL-3.0 (tests), GPL-3.0 WITH Qt-GPL-exception-1.0 (tools)"
+  },
+  {
+   "name": "qt6shadertools",
+   "version": "6.11.3",
+   "cpe": null,
+   "license": "Apache-2.0 or MIT (SPIRV-Cross), GPL-2.0 or LGPL-3.0 or GPL-3.0, GPL-3.0 (tests), GFDL-1.3 no invariants (docs), GPL-3.0 WITH Qt-GPL-exception-1.0 (tools)"
+  },
+  {
+   "name": "util-linux",
+   "version": "2.41.5",
+   "cpe": "cpe:2.3:a:kernel:util-linux:2.41.5:*:*:*:*:*:*:*",
+   "license": "GPL-2.0+, BSD-4-Clause, LGPL-2.1+ (libblkid, libfdisk, libmount), BSD-3-Clause (libuuid), BSD-2-Clause (xxhash), ISC (rfkill), MIT (hardlink, flock)"
+  },
+  {
+   "name": "vqt6wayland",
+   "version": "6.11.3",
+   "cpe": null,
+   "license": "GPL-3.0 (compositor), LGPL-3.0 or GPL-2.0 or GPL-3.0"
+  },
+  {
+   "name": "wayland",
+   "version": "1.24.0",
+   "cpe": "cpe:2.3:a:wayland:wayland:1.24.0:*:*:*:*:*:*:*",
+   "license": "MIT"
+  },
+  {
+   "name": "wayland-protocols",
+   "version": "1.48",
+   "cpe": null,
+   "license": "MIT"
+  },
+  {
+   "name": "xkeyboard-config",
+   "version": "2.38",
+   "cpe": "cpe:2.3:a:xkeyboard_config_project:xkeyboard-config:2.38:*:*:*:*:*:*:*",
+   "license": "MIT"
+  }
+ ]
+}

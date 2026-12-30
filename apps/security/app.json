@@ -1,0 +1,2 @@
+{ "id": "security", "name": "Security Centre", "icon": "shield", "admin_only": false,
+  "min_size": [720, 480], "default_size": [1000, 700], "single_instance": true }

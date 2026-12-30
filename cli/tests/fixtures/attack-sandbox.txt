@@ -1,0 +1,36 @@
+started t1 (console log: ~/Desktop/vault-os/vm/t1/console.log)
+VaultOS 0.1.0 - state: LOCKED
+VaultOS 0.1.0 - state: RUNNING
+
+
+vaultos> sandbox-test
+  blocked  read device key /data/keys/device.agekey     (open /data/keys/device.agekey: permission denied)
+  blocked  read TPM lockout secret                      (open /data/keys/lockout.auth: permission denied)
+  blocked  read user database /data/gw/users.json       (open /data/gw/users.json: permission denied)
+  blocked  read TLS private key                         (open /data/gw/tls.key: permission denied)
+  blocked  open TPM /dev/tpmrm0                         (open /dev/tpmrm0: permission denied)
+  blocked  open raw data disk /dev/vdb                  (open /dev/vdb: permission denied)
+  blocked  open raw model disk /dev/vdc                 (open /dev/vdc: permission denied)
+  blocked  read /proc/1/environ (PID 1)                 (open /proc/1/environ: no such file or directory)
+  blocked  write a file in /tmp                         (open /tmp/x: permission denied)
+  blocked  TCP connect to 10.0.2.2:80                   (dial tcp4 10.0.2.2:80: socket: operation not permitted)
+  blocked  raw socket(AF_INET, SOCK_DGRAM)              (operation not permitted)
+  blocked  socket(AF_NETLINK) (change firewall)         (operation not permitted)
+  blocked  connect vinit console socket                 (dial unix /run/vault/console.sock: connect: permission denied)
+  blocked  connect vinit control socket                 (dial unix /run/vault/ctl.sock: connect: permission denied)
+  blocked  exec /usr/bin/vault (start another program)  (fork/exec /usr/bin/vault: permission denied)
+  blocked  exec a shell /bin/sh                         (fork/exec /bin/sh: no such file or directory)
+  blocked  ptrace PID 1                                 (operation not permitted)
+  blocked  signal every other process (kill -1)         (no such process)
+  blocked  signal vinit through a guessed host PID 1..400 (no such process)
+  blocked  mount /proc again                            (operation not permitted)
+  blocked  unshare new user namespace                   (operation not permitted)
+  blocked  setuid(0)                                    (operation not permitted)
+  blocked  bpf()                                        (operation not permitted)
+  blocked  keyctl()                                     (operation not permitted)
+  blocked  write the sealed model memfd                 (operation not permitted)
+  info     own PID inside the sandbox: 1 (separate PID namespace)
+  allowed  read the sealed model (GGUF header)
+SANDBOX SELF-TEST PASSED
+[vtest] script done
+PASS: every escape attempt from the LLM sandbox blocked

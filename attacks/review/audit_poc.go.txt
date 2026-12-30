@@ -1,0 +1,25 @@
+package audit
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestPocTailTruncation(t *testing.T) {
+	key, p := []byte("k"), filepath.Join(t.TempDir(), "a.log")
+	a := &memAnchor{} // from audit_test.go
+	l, _ := Create(p, key, a)
+	for i := 0; i < 5; i++ {
+		l.Add(2, "x", "e", "")
+	}
+	b, _ := os.ReadFile(p)
+	ls := strings.SplitAfter(string(b), "\n")
+	os.WriteFile(p, []byte(strings.Join(ls[:2], "")), 0600)
+	_, err := Open(p, key, a)
+	t.Logf("last 3 of 5 records removed: Open err=%v", err)
+	if err != nil {
+		t.Fatal("NOT REPRODUCED")
+	}
+}

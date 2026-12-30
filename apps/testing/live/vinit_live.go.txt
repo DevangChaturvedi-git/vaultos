@@ -1,0 +1,31 @@
+package vinit
+
+import (
+	"os"
+	"testing"
+	"time"
+
+	"vaultos/internal/audit"
+	"vaultos/internal/vault"
+)
+
+// Serves the real control socket code with an empty vault: no TPM, no data disk and no LLM.
+// So most security items must come back as "bad" or "unknown", never "ok".
+func TestServeControlSocket(t *testing.T) {
+	os.MkdirAll(ctlDir, 0755)
+	os.MkdirAll("/data/audit", 0700)
+	os.Remove("/data/audit/audit.log")
+	l, err := audit.Create("/data/audit/audit.log", []byte("test key"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.Add(0, "gw:ana", "login", "admin")
+	l.Add(1, "gw:bob", "login failed", "wrong password")
+	p := &pid1{v: &vault.Vault{}, started: time.Now()}
+	go p.serve(ctlDir+"/ctl.sock", 0660, false)
+	d, err := time.ParseDuration(os.Getenv("LIVE_FOR"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(d)
+}

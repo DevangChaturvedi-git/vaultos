@@ -1,0 +1,2 @@
+{ "id": "console", "name": "Console", "icon": "terminal", "admin_only": true,
+  "min_size": [720, 480], "default_size": [900, 600], "single_instance": true }

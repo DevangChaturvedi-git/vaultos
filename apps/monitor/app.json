@@ -1,0 +1,2 @@
+{ "id": "monitor", "name": "System monitor", "icon": "monitoring", "admin_only": false,
+  "min_size": [720, 480], "default_size": [900, 680], "single_instance": true }

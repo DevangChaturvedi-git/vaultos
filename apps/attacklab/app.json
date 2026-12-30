@@ -1,0 +1,2 @@
+{ "id": "attacklab", "name": "Attack Lab", "icon": "bug_report", "admin_only": false,
+  "min_size": [720, 480], "default_size": [1100, 760], "single_instance": true }

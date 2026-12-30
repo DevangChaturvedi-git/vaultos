@@ -1,0 +1,13 @@
+started t3 (console log: ~/Desktop/vault-os/vm/t3/console.log)
+BdsDxe: loading Boot0100 "VaultOS A" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\a.efi
+BdsDxe: failed to load Boot0100 "VaultOS A" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\a.efi: Access Denied
+BdsDxe: loading Boot0101 "VaultOS B" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\b.efi
+BdsDxe: failed to load Boot0101 "VaultOS B" from HD(1,GPT,5A0E6F10-0A1A-4B5E-9D2A-7A1D0D0D0E5F,0x800,0x20000)/\EFI\vaultos\b.efi: Access Denied
+BdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: failed to load Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0): Access Denied
+BdsDxe: loading Boot0002 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+BdsDxe: starting Boot0002 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+BdsDxe: failed to start Boot0002 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1): Security Violation
+BdsDxe: No bootable option or device was found.
+PASS: firmware refused every kernel with one changed byte (Access Denied)
+PASS: no changed kernel started

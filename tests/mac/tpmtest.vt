@@ -1,0 +1,13 @@
+send
+expect vaultos> 60
+send tpm-test
+expect test PIN:
+secret ~/Desktop/vault-os/vm/test-secrets/test-pin.txt
+expect (OK|seal: .*|unseal.*: .*|no approval) 120
+send reboot
+expect Run /sbin/vinit 120
+expect vaultos> 120
+send tpm-test2
+expect test PIN:
+secret ~/Desktop/vault-os/vm/test-secrets/test-pin.txt
+expect (unseal after reboot: .*|no stored blob) 120

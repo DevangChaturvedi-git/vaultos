@@ -1,0 +1,7 @@
+config BR2_PACKAGE_VAULTOS_UI
+	bool "vaultos-ui (vshell compositor, vapp runner, VaultUI, apps)"
+	depends on BR2_PACKAGE_VQT6WAYLAND
+	select BR2_PACKAGE_QT6DECLARATIVE_QUICK
+	help
+	  VaultOS desktop: our compositor (vshell, on Qt Wayland Compositor),
+	  the app runner (vapp), the VaultUI QML module, fonts and the apps.

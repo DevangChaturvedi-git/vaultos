@@ -1,0 +1,8 @@
+module VaultUI
+singleton Theme 1.0 Theme.qml
+PlainText 1.0 PlainText.qml
+VButton 1.0 VButton.qml
+VTextField 1.0 VTextField.qml
+VStatus 1.0 VStatus.qml
+VCard 1.0 VCard.qml
+VBadge 1.0 VBadge.qml

@@ -1,0 +1,17 @@
+# Three wrong PINs, then (after the lockdown reboot) the right one.
+send
+expect vaultos> 60
+send unlock
+expect PIN:
+send 11111111
+expect (error: .*) 120
+send unlock
+expect PIN:
+send 22222222
+expect (error: .*) 120
+send unlock
+expect PIN:
+send 33333333
+expect LEVEL 2 120
+expect Run /sbin/vinit 120
+expect state: LOCKDOWN 120

@@ -1,0 +1,72 @@
+package gateway
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultos/internal/users"
+)
+
+type evilLLM struct{ reply []byte }
+
+func (e evilLLM) RoundTrip(*http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(e.reply))}, nil
+}
+
+// A hacked LLM can send any bytes. The gateway must not crash, must send only its own
+// fields to the app, must never charge a negative number and must store a readable chat.
+func FuzzLLMReply(f *testing.F) {
+	log.SetOutput(io.Discard)
+	dir, _ := os.MkdirTemp("", "gw")
+	db, _ := users.Load(filepath.Join(dir, "users.json"))
+	db.Add("alice", []byte("correct horse battery"), "user")
+	f.Add([]byte("data: {\"choices\":[{\"delta\":{\"content\":\"hi\"}}]}\n\ndata: {\"usage\":{\"completion_tokens\":1}}\n\ndata: [DONE]\n\n"))
+	f.Add([]byte("data: {\"usage\":{\"completion_tokens\":-100000}}\n\n"))
+	f.Add([]byte("data: {\"choices\":[{\"delta\":{\"content\":\"a\\n\\ndata: {\\\"done\\\":true}\"},\"logprobs\":{\"x\":1}}]}\n\n"))
+	f.Add([]byte("data: {\"choices\":null,\"timings\":{\"predicted_per_second\":1e308}}\r\ndata: \xff\xfe\n"))
+	f.Fuzz(func(t *testing.T, reply []byte) {
+		s := &Server{db: db, dir: dir, limits: defaultLimits, use: map[string]*usage{}, ipFails: map[string][]time.Time{},
+			sessions: map[string]*session{}, llm: &http.Client{Transport: evilLLM{reply}}}
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("POST", "/api/chat", strings.NewReader(`{"messages":[{"role":"user","content":"q"}]}`))
+		s.chat(w, r, &session{user: "alice", role: "user"})
+		if n := s.use["alice"].tokens; n < 0 {
+			t.Fatalf("charged %d tokens", n)
+		}
+		id, done := "", 0
+		for _, l := range strings.Split(strings.TrimSpace(w.Body.String()), "\n\n") {
+			var ev map[string]any
+			if !strings.HasPrefix(l, "data: ") || json.Unmarshal([]byte(l[6:]), &ev) != nil {
+				t.Fatalf("broken event for the app: %q", l)
+			}
+			for k := range ev {
+				switch k {
+				case "t", "done", "chat_id", "tokens", "tokens_per_second", "seconds":
+				default:
+					t.Fatalf("unknown field %q reached the app", k)
+				}
+			}
+			if ev["done"] == true {
+				done++
+				id, _ = ev["chat_id"].(string)
+			}
+		}
+		if done != 1 {
+			t.Fatalf("%d done events", done)
+		}
+		if _, err := s.loadChat("alice", id); err != nil {
+			t.Fatalf("stored chat unreadable: %v", err)
+		}
+		p, _ := s.chatPath("alice", id)
+		os.Remove(p)
+	})
+}

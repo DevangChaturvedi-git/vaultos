@@ -1,0 +1,5 @@
+[extend]
+useDefault = true
+[allowlist]
+description = "Names that look like keys to the generic rule but are not"
+regexes = ['''aes-xts-plain64''', '''VAULTOS_[A-Z]+=[a-z0-9.-]*''', '''VAULTOS_WIPE=true''']

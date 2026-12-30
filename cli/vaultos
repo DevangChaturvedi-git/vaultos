@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""vaultos              start VaultOS in its own window
+vaultos --fullscreen start in full screen
+vaultos --no-network start without any network card (can be combined with --fullscreen)
+vaultos stop         shut down safely
+vaultos console      type on the text console (Ctrl+] leaves it, VaultOS keeps running)
+vaultos status       show whether it is running, and its release
+vaultos check        check that everything is ready for a presentation
+vaultos attack [n]   list or run outside attacks
+vaultos reset        remove throwaway copies"""
+import os, re, select, subprocess, sys, termios, tty
+from pathlib import Path
+
+if sys.version_info < (3, 9):
+    sys.exit("vaultos needs Python 3.9 or newer")
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "cli"), str(ROOT / "attacks")]
+import outside, vm  # noqa: E402
+
+
+def start(fullscreen, network=True):
+    n = vm.pid(vm.MAIN)
+    if n:
+        # Bringing the window forward needs macOS's Accessibility permission, so it may be refused.
+        try:  # it waits for as long as macOS shows its question
+            shown = subprocess.run(["osascript", "-e", 'tell application "System Events" to set frontmost of '
+                                    f"(first process whose unix id is {n}) to true"], capture_output=True, timeout=3).returncode == 0
+        except subprocess.TimeoutExpired:
+            shown = False
+        print("VaultOS is already running." + ("" if shown else " Look for its window."))
+        if not network and vm.has_network(n):
+            raise vm.Problem("this running VaultOS has a network card. Shut it down, then start it with --no-network.")
+        return 0
+    owner = ROOT / "dist" / "owner-release" / "signed"   # exists only on the Mac that signs the releases
+    if not (vm.IMAGE / "model.vmodel").is_file() and owner.is_dir():
+        if not network:
+            raise vm.Problem("VaultOS is not set up yet. Run `vaultos` once, then use --no-network.")
+        return subprocess.run([sys.executable, str(ROOT / "scripts/mac/first_start.py")]).returncode
+    bad = vm.problems()
+    if bad:
+        raise vm.Problem("VaultOS cannot start:\n  " + "\n  ".join(bad))
+    vm.create_main()
+    if fullscreen:
+        print("To leave full screen, press Command+F.")
+    vm.start(vm.MAIN, "VaultOS", fullscreen=fullscreen, dev_port=os.environ.get("VAULTOS_DEV_PORT"), network=network)
+    print("VaultOS is starting " + ("without a window." if os.environ.get("VAULTOS_HEADLESS") else "in its own window.") + ("" if network else " It has no network card."))
+    return 0
+
+
+def stop():
+    if not vm.pid(vm.MAIN):
+        print("VaultOS is not running.")
+        return 0
+    con = vm.Console(vm.MAIN)
+    con.skip()
+    con.send("")
+    if con.expect(r"vaultos> ?$", 5):
+        con.send("poweroff")
+    else:
+        vm.monitor(vm.MAIN, "system_powerdown")
+    con.close()
+    if vm.wait_for(lambda: not vm.pid(vm.MAIN), 60):
+        print("VaultOS shut down.")
+        return 0
+    raise vm.Problem("VaultOS did not shut down within 60 seconds. It was not forced, to protect your data. "
+                     "Shut it down from its own window.")
+
+
+def console():
+    if not vm.pid(vm.MAIN):
+        raise vm.Problem("VaultOS is not running. Start it with `vaultos`.")
+    if not sys.stdin.isatty():
+        raise vm.Problem("this needs a terminal")
+    con = vm.Console(vm.MAIN, drain=False)
+    print("Connected to VaultOS. Press Ctrl+] to leave; VaultOS keeps running.\r")
+    old = termios.tcgetattr(sys.stdin)
+    try:
+        tty.setraw(sys.stdin)
+        con.send("")
+        while True:
+            ready, _, _ = select.select([sys.stdin, con.s], [], [])
+            if con.s in ready:
+                data = con.s.recv(65536)
+                if not data:
+                    break
+                os.write(1, data)
+            if sys.stdin in ready:
+                keys = os.read(0, 1024)
+                if b"\x1d" in keys:
+                    break
+                con.s.sendall(keys)
+    finally:
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old)
+        con.close()
+    print("\nLeft the console.")
+    return 0
+
+
+def status():
+    if not vm.pid(vm.MAIN):
+        print("VaultOS is not running.")
+        return 0
+    seen = re.findall(r"VaultOS (\S+) - state: (\w+)", vm.console_text(vm.MAIN))
+    print("VaultOS is running. " + (f"Release {seen[-1][0]}, last reported state: {seen[-1][1]}." if seen
+                                    else "Release: could not confirm yet."))
+    return 0
+
+
+def check():
+    running = vm.pid(vm.MAIN)
+    bad = vm.problems(need_memory=not running)
+    free = os.statvfs(Path.home())
+    gb = free.f_bavail * free.f_frsize / 1e9
+    if gb < 8:
+        bad.append(f"only {gb:.1f} GB of disk space is free; 8 GB is needed")
+    if not vm.MAIN.exists():
+        bad.append("VaultOS has not been set up yet: run `vaultos` once")
+    for b in bad:
+        print("NOT READY  " + b)
+    asks = [n for n in sorted(outside.NEEDS) if any(f.endswith(".txt") and not outside.steps.stored(f) for f in outside.NEEDS[n])]
+    if asks:
+        print(f"NOTE       attacks {', '.join(map(str, asks))} will ask you for your PIN, or your admin name and password. They are not stored.")
+    try:
+        outside.steps.tamper_keys()
+    except vm.Problem as e:
+        print(f"NOTE       attack 15: {e}")
+    if not bad:
+        print("The files, tools, memory and disk space are ready. This does not test the LLM or the attacks.")
+    return 1 if bad else 0
+
+
+def attack(args):
+    if not args:
+        for n in range(1, 17):
+            print(f"{n:3}  {outside.SCENARIOS[n].title}")
+        return 0
+    n = int(args[0]) if args[0].isdecimal() else 0
+    if n not in outside.SCENARIOS:
+        raise vm.Problem("choose a number from 1 to 16; `vaultos attack` shows the list")
+    bad = vm.problems()
+    if bad:
+        raise vm.Problem("the attack cannot run:\n  " + "\n  ".join(bad))
+    return 2 if outside.run(n) == outside.UNCLEAR else 0
+
+
+def reset():
+    copies = sorted(vm.COPIES.iterdir()) if vm.COPIES.is_dir() else []
+    for d in copies:
+        vm.remove_copy(d)
+    print(f"Removed {len(copies)} throwaway copies. The main VaultOS was not touched.")
+    return 0
+
+
+def main(a):
+    if len(a) == len(set(a)) and set(a) <= {"--fullscreen", "--no-network"}:
+        return start("--fullscreen" in a, "--no-network" not in a)
+    if a[0] == "attack" and len(a) <= 2:
+        return attack(a[1:])
+    simple = {"stop": stop, "console": console, "status": status, "check": check, "reset": reset}
+    if len(a) == 1 and a[0] in simple:
+        return simple[a[0]]()
+    print(__doc__)
+    return 0 if a[0] in ("help", "-h", "--help") else 64
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except vm.Problem as e:
+        sys.exit(f"vaultos: {e}")
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"vaultos: {e.cmd[0]} failed with code {e.returncode}")
+    except KeyboardInterrupt:
+        sys.exit(130)

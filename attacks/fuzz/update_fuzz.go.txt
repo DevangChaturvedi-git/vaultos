@@ -1,0 +1,60 @@
+package update
+
+import (
+	"bytes"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/binary"
+	"encoding/pem"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Only the exact signed manifest is accepted. Runs in a container: it writes the public key where the updater reads it.
+func FuzzUpdateBundle(f *testing.F) {
+	keyFile := "/tmp/fuzz-release.der"
+	der, err := os.ReadFile(keyFile)
+	if err != nil { // every fuzz worker must use the same key
+		k, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		der, _ = x509.MarshalPKCS8PrivateKey(k)
+		os.WriteFile(keyFile, der, 0600)
+	}
+	pk, err := x509.ParsePKCS8PrivateKey(der)
+	if err != nil {
+		f.Fatal(err)
+	}
+	k := pk.(*ecdsa.PrivateKey)
+	pub, _ := x509.MarshalPKIXPublicKey(&k.PublicKey)
+	os.MkdirAll("/etc/vaultos", 0755)
+	if err := os.WriteFile("/etc/vaultos/release.pub", pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pub}), 0644); err != nil {
+		f.Fatal(err)
+	}
+	m := []byte(`{"os":"vaultos","arch":"arm64","version_code":7}`)
+	h := sha256.Sum256(m)
+	sig, _ := ecdsa.SignASN1(rand.Reader, k, h[:])
+	b := []byte(magic)
+	b = binary.BigEndian.AppendUint32(b, uint32(len(m)))
+	b = append(b, m...)
+	b = binary.BigEndian.AppendUint32(b, uint32(len(sig)))
+	b = append(b, sig...)
+	f.Add(b)
+	f.Add(b[:20])
+	f.Add([]byte(magic + "\xff\xff\xff\xff"))
+	f.Fuzz(func(t *testing.T, in []byte) {
+		p := filepath.Join(t.TempDir(), "b")
+		os.WriteFile(p, in, 0600)
+		r, _ := os.Open(p)
+		defer r.Close()
+		got, err := readBundle(r)
+		if err != nil {
+			return
+		}
+		if !bytes.Contains(in, m) || got.VersionCode != 7 {
+			t.Fatalf("accepted an unsigned manifest: %+v", got)
+		}
+	})
+}
